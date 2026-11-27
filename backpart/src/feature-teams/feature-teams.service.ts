@@ -13,12 +13,20 @@ import { PrismaService } from '../prisma/prisma.service';
 export class FeatureTeamsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll() {
-    return this.prisma.team.findMany({
+  async findAll() {
+    const teams = await this.prisma.team.findMany({
       orderBy: {
         rank: 'asc',
       },
     });
+    console.log('[PRISMA] Première équipe :', teams[0]);
+
+    console.log(
+      '[PRISMA] Propriétés retournées :',
+      Object.keys(teams[0] ?? {}),
+    );
+
+    return teams;
   }
 
   async update(id: number, dto: UpdateFeatureTeamDto) {

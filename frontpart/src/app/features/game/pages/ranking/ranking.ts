@@ -10,7 +10,6 @@ import { RankingStore } from '../../data/state/ranking.store';
 import { Team } from '../../../../shared/ui/championship-ranking/models/team.model';
 import { RankedTeam } from './../../../../shared/ui/championship-ranking/models/ranked-team.model';
 import { TeamEditForm } from '../team-edit-form/team-edit-form';
-import { TeamUpdate } from '../../data/models/team-update.model';
 import { TeamsApi } from '../../data/services/teams-api';
 
 @Component({
@@ -48,7 +47,7 @@ export class Ranking {
 
     this.teamService.updateTeam(team)
       .subscribe({
-        next: (updateTeam) => {
+        next: () => {
           this.onCancelEdit();
           this.rankingStore.loadTeams();
         },

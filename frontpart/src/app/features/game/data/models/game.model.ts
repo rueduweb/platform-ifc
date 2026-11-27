@@ -67,7 +67,7 @@ export const prepareEmptyGame = (): GameFormModel => ({
   nbGoalHome: 0,
   nbGoalAway: 0,
   note: '',
-  forfeit: false,
+  forfeit: false
 });
 
 /**
