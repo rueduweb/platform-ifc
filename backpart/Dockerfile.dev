@@ -7,5 +7,7 @@ COPY package*.json ./
 RUN npm install
 # copy the app code
 COPY . .
+# regenerate the prisma schema
+RUN npx prisma generate
 # start the app
 CMD ["npm", "run", "start:dev"]
