@@ -99,7 +99,9 @@ export const RankingStore = signalStore(
 
             }),
 
-            catchError(() => {
+            catchError((error) => {
+
+              console.error('[RankingStore] Erreur de chargement :', error);
 
               patchState(store, {
                 loading: false,

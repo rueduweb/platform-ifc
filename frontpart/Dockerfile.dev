@@ -5,7 +5,7 @@ WORKDIR /app
 # Copy the package json and package-lock.json files
 COPY package*.json ./
 # Run a clean install of the dependencies
-RUN npm install
+RUN npm ci
 # Install Angular CLI globally
 RUN npm install -g @angular/cli
 # Copy all files

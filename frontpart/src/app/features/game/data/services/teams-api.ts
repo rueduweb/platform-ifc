@@ -16,14 +16,14 @@ type TeamApiResponse = {
   nbW: number;
   nbD: number;
   nbL: number;
-  nbForfeit: number;
+  nbForfeit?: number | null;
 
   nbGoal: number;
   nbConce: number;
 
   avg: number;
 
-  penalty: number;
+  penalty?: number | null;
 
   createdAt: string;
   updatedAt: string;
@@ -40,13 +40,13 @@ export class TeamsApi {
     return {
       id: team.id,
       name: team.name,
-      nbW: team.nbW,
-      nbD: team.nbD,
-      nbL: team.nbL,
-      nbForfeit: team.nbForfeit,
-      nbGoal: team.nbGoal,
-      nbConce: team.nbConce,
-      penalty: team.penalty
+      nbW: team.nbW ?? 0,
+      nbD: team.nbD ?? 0,
+      nbL: team.nbL ?? 0,
+      nbForfeit: team.nbForfeit ?? 0,
+      nbGoal: team.nbGoal ?? 0,
+      nbConce: team.nbConce ?? 0,
+      penalty: team.penalty ?? 0
     };
   }
 
