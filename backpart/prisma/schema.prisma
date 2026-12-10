@@ -25,11 +25,25 @@ model User {
   @@map("users")
 }
 
+enum ArticleMediaType {
+  IMAGE
+  VIDEO
+}
+
 model Article {
   id          Int    @id @default(autoincrement())
   title       String @db.VarChar(255)
   description String
   content     String
+
+  // Média associé à l'article
+  mediaUrl      String?           @db.VarChar(2048)
+  mediaType     ArticleMediaType?
+  mediaPublicId String?
+  mediaFormat   String?
+  mediaSize     Int?
+  mediaWidth    Int?
+  mediaHeight   Int?
 
   authorId Int
   author   User @relation(fields: [authorId], references: [id], onDelete: Restrict)

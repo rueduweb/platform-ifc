@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
@@ -15,6 +16,7 @@ import { RegulsModule } from './feature-reguls/reguls.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { PrismaService } from './prisma/prisma.service';
 import { FeatureTeamsModule } from './feature-teams/feature-teams.module';
+import { MediaModule } from './media/media.module';
 
 @Module({
   imports: [
@@ -35,6 +37,9 @@ import { FeatureTeamsModule } from './feature-teams/feature-teams.module';
         limit: 100,
       },
     ]),
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
     DatabaseModule,
     FeatureUserModule,
     AuthModule,
@@ -45,6 +50,7 @@ import { FeatureTeamsModule } from './feature-teams/feature-teams.module';
     RegulsModule,
     PrismaModule,
     FeatureTeamsModule,
+    MediaModule,
   ],
   controllers: [AppController, FeatureUserController],
   providers: [AppService, FeatureUserService, PrismaService],

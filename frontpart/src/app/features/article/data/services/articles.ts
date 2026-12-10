@@ -1,6 +1,6 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { ArticlesApi } from './articles-api';
-import { Article, ArticlesState } from '../models/article.model';
+import { Article, AddArticleItem, ArticlesState, UpdateArticleItem } from '../models/article.model';
 import { Observable } from 'rxjs';
 
 @Service()
@@ -66,28 +66,29 @@ export class Articles {
   }
 
   create(
-    article: Omit<Article, 'id'>,
+    article: AddArticleItem,
     onSuccess?: (article: Article) => void
   ): void {
     this.handleRequest(
       this.api.create(article),
-      (article, state) => {
-        onSuccess?.(article);
-
-        return {
-          articles: [...state.articles, article],
-          selectedId: article.id,
-        };
-      }
+      (createdArticle, state) => ({
+        articles: [...state.articles, createdArticle],
+        selectedId: createdArticle.id
+      }),
+      onSuccess
     );
   }
 
-  update(article: Article): void {
+  update(
+    article: UpdateArticleItem,
+    onSuccess?: (article: Article) => void
+  ): void {
     this.handleRequest(
       this.api.update(article),
-      (article, state) => ({
-        articles: state.articles.map(a => a.id === article.id ? article : a)
-      })
+      (updatedArticle, state) => ({
+        articles: state.articles.map(a => a.id === updatedArticle.id ? updatedArticle : a)
+      }),
+      onSuccess
     );
   }
 
@@ -119,20 +120,20 @@ export class Articles {
   // function handle request
   private handleRequest<T>(
     request$: Observable<T>,
-    onSuccess: (
-      value: T,
-      state: ArticlesState
-    ) => Partial<ArticlesState>
+    onSuccess: (value: T, state: ArticlesState) => Partial<ArticlesState>,
+    afterSuccess?: (value: T) => void
   ): void {
 
     this.startLoading();
 
     request$.subscribe({
       next: value => {
-        this.patchState(state => ({
-          ...onSuccess(value, state),
+        this.patchState({
+          ...onSuccess(value, this.state()),
           loading: false
-        }));
+        });
+
+        afterSuccess?.(value);
       },
       error: () => this.setError('Erreur serveur')
     });

@@ -95,14 +95,47 @@
 
         <div>
           <label class="cust-label block mb-2 text-gray-600">
-              Support visuel
+            Support visuel
           </label>
 
           <input
             type="file"
-            accept=".jpg, .jpeg, .png"
-            class=" cust-field block w-full rounded-full border
-            border-gray-300 px-4 py-2 text-gray-400">
+            accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+            (change)="onMediaSelected($event)"
+            class="cust-field block w-full rounded-full border
+                  border-gray-300 px-4 py-2 text-gray-400"
+          >
+
+          @if (displayMediaUrl()) {
+            <div class="mt-4 space-y-3">
+
+              @if (selectedMediaType() === 'IMAGE') {
+                <img
+                  [src]="displayMediaUrl()"
+                  alt="Aperçu du média"
+                  class="max-h-64 max-w-full rounded-lg object-contain"
+                >
+              }
+
+              @if (selectedMediaType() === 'VIDEO') {
+                <video
+                  [src]="displayMediaUrl()"
+                  controls
+                  class="max-h-64 max-w-full rounded-lg"
+                ></video>
+              }
+
+              <button
+                type="button"
+                (click)="removeMedia()"
+                class="rounded-lg bg-red-500 px-4 py-2 text-white
+                      hover:bg-red-600 cursor-pointer"
+              >
+                Supprimer le média
+              </button>
+
+            </div>
+          }
         </div>
 
       </div>

@@ -1,30 +1,18 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Article } from './entities/article.entity';
 import { DatabaseService } from 'src/database/database.service';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
 import { Role } from '@prisma/client';
 import type { RequestWithUser } from 'src/auth/interfaces/request-with-user.interface';
+
 @Injectable()
 export class ArticlesService {
   constructor(private readonly databaseService: DatabaseService) {}
-
-  /* async create(
-    createArticleDto: CreateArticleDto,
-    user: RequestWithUser['user'],
-  ): Promise<Article> {
-    return this.databaseService.article.create({
-      data: {
-        title: createArticleDto.title,
-        description: createArticleDto.description,
-        content: createArticleDto.content,
-        authorId: user.id,
-      },
-      include: {
-        author: true,
-      },
-    });
-  } */
 
   async create(
     createArticleDto: CreateArticleDto,
@@ -33,21 +21,44 @@ export class ArticlesService {
     const authorId =
       user.role === Role.ADMIN ? createArticleDto.authorId : user.id;
 
-    return await this.databaseService.article.create({
+    const { media, ...articleData } = createArticleDto;
+
+    return this.databaseService.article.create({
       data: {
-        ...createArticleDto,
+        ...articleData,
         authorId,
+        mediaUrl: media?.url ?? null,
+        mediaType: media?.type ?? null,
+        mediaPublicId: media?.publicId ?? null,
+        mediaFormat: media?.format ?? null,
+        mediaSize: media?.size ?? null,
+        mediaWidth: media?.width ?? null,
+        mediaHeight: media?.height ?? null,
       },
       include: {
-        author: true,
+        author: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+            role: true,
+          },
+        },
       },
     });
   }
 
-  async findAll(): Promise<Article[]> {
-    return await this.databaseService.article.findMany({
+  async findAll() {
+    return this.databaseService.article.findMany({
       include: {
-        author: true,
+        author: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+            role: true,
+          },
+        },
       },
       orderBy: {
         createdAt: 'desc',
@@ -55,11 +66,18 @@ export class ArticlesService {
     });
   }
 
-  async findOne(id: number): Promise<Article | null> {
+  async findOne(id: number) {
     const article = await this.databaseService.article.findUnique({
       where: { id },
       include: {
-        author: true,
+        author: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+            role: true,
+          },
+        },
       },
     });
     if (!article) {
@@ -68,23 +86,54 @@ export class ArticlesService {
     return article;
   }
 
-  async update(
-    id: number,
-    updateArticleDto: UpdateArticleDto,
-  ): Promise<Article> {
-    const article = await this.databaseService.article.findUnique({
-      where: { id },
-    });
-    if (!article) {
-      throw new NotFoundException('Article not found.');
+  async update(id: number, updateArticleDto: UpdateArticleDto) {
+    await this.findOne(id);
+
+    const { media, removeMedia, ...articleData } = updateArticleDto;
+
+    if (media && removeMedia) {
+      throw new BadRequestException(
+        'Impossible de remplacer et de supprimer le média simultanément.',
+      );
     }
-    return await this.databaseService.article.update({
-      where: {
-        id,
+
+    const mediaData = removeMedia
+      ? {
+          mediaUrl: null,
+          mediaType: null,
+          mediaPublicId: null,
+          mediaFormat: null,
+          mediaSize: null,
+          mediaWidth: null,
+          mediaHeight: null,
+        }
+      : media
+        ? {
+            mediaUrl: media.url,
+            mediaType: media.type,
+            mediaPublicId: media.publicId,
+            mediaFormat: media.format,
+            mediaSize: media.size,
+            mediaWidth: media.width ?? null,
+            mediaHeight: media.height ?? null,
+          }
+        : {};
+
+    return this.databaseService.article.update({
+      where: { id },
+      data: {
+        ...articleData,
+        ...mediaData,
       },
-      data: updateArticleDto,
       include: {
-        author: true,
+        author: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+            role: true,
+          },
+        },
       },
     });
   }

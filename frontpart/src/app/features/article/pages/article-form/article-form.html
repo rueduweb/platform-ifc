@@ -138,9 +138,41 @@
 
           <input
             type="file"
-            accept=".jpg, .jpeg, .png"
+            accept=".jpg, .jpeg, .png, .mp4, .webm"
+            (change)="onMediaSelected($event)"
             class=" cust-field block w-full rounded-full border
             border-gray-300 px-4 py-2 text-gray-400">
+
+          <!-- Prévisualisation -->
+          @if (mediaPreviewUrl()) {
+            <div class="mt-4 relative">
+
+              @if (selectedMediaType() === 'IMAGE') {
+                <img
+                  [src]="mediaPreviewUrl()"
+                  alt="Prévisualisation de l'image"
+                  class="max-h-64 w-full rounded-xl object-contain"
+                >
+              }
+
+              @if (selectedMediaType() === 'VIDEO') {
+                <video
+                  [src]="mediaPreviewUrl()"
+                  controls
+                  class="max-h-64 w-full rounded-xl"
+                ></video>
+              }
+
+              <button
+                type="button"
+                (click)="removeMedia()"
+                class="mt-3 rounded-lg bg-red-500 px-4 py-2 text-white"
+              >
+                Supprimer le média
+              </button>
+
+            </div>
+          }
         </div>
 
       </div>
@@ -182,11 +214,11 @@
 
         <button
           type="submit"
-          [disabled]="articleForm().invalid()"
+          [disabled]="articleForm().invalid() || submitting()"
           class="cust-btn rounded-xl bg-green-500 px-10 py-3 text-white
           hover:bg-green-600 text-white disabled:opacity-50 disabled:cursor-not-allowed
           cursor-pointer transition-all transition-300">
-          Ajouter
+          {{ submitting() ? 'Enregistrement...' : 'Ajouter' }}
         </button>
 
       </footer>
