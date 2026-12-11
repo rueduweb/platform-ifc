@@ -154,10 +154,9 @@ export class ArticleForm implements OnInit, OnDestroy {
 
   onSubmit(): void {
 
-    this.submitting.set(true);
     this.articleForm().markAsTouched();
 
-    if (!this.articleForm().valid()) {
+    if (!this.articleForm().valid() || this.submitting()) {
       return;
     }
 
@@ -168,6 +167,8 @@ export class ArticleForm implements OnInit, OnDestroy {
     const articleData = this.article();
     const file = this.selectedMediaFile();
 
+    this.submitting.set(true);
+
     // Cas 1 : création sans média
     if (!file) {
       this.articles.create(
@@ -175,10 +176,15 @@ export class ArticleForm implements OnInit, OnDestroy {
           ...articleData,
           media: null
         },
-        () => this.resetArticle()
+        () => {
+          this.resetArticle();
+          this.submitting.set(false);
+        },
+        error => {
+          console.error('Erreur création article :', error);
+          this.submitting.set(false);
+        }
       );
-
-      this.submitting.set(false);
 
       return;
     }
@@ -193,10 +199,15 @@ export class ArticleForm implements OnInit, OnDestroy {
             ...articleData,
             media
           },
-          () => this.resetArticle()
+          () => {
+            this.resetArticle();
+            this.submitting.set(false);
+          },
+          error => {
+            console.error('Erreur création article :', error);
+            this.submitting.set(false);
+          }
         );
-
-        this.submitting.set(false);
       },
 
       error: error => {

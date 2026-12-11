@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnDestroy, signal, untracked } from '@angular/core';
 import { articleSchema, prepareEmptyArticle, ArticleMedia, UpdateArticleItem } from '../../data/models/article.model';
 import { MediasApi } from '../../../media/data/services/medias-api';
 import { UploadedMedia } from '../../../media/data/models/media.model';
@@ -34,6 +34,8 @@ export class ArticleEdit implements OnDestroy {
   readonly article = signal(prepareEmptyArticle());
 
   protected readonly articleEditForm = form(this.article, articleSchema);
+
+  protected readonly submitting = signal(false);
 
   // Média existant
   protected readonly existingMediaUrl = signal<string | null>(null);
@@ -100,25 +102,31 @@ export class ArticleEdit implements OnDestroy {
     effect(() => {
 
       const selected = this.articles.selectedArticle();
+
       if (!selected) {
-        this.router.navigate(['/article']);
+        untracked(() => {
+          this.router.navigate(['/article']);
+        });
         return;
       }
 
-      this.clearMediaPreview();
+      // Initialisation sans suivre les autres signaux.
+      untracked(() => {
+        this.clearMediaPreview();
 
-      this.selectedMediaFile.set(null);
-      this.mediaRemoved.set(false);
+        this.selectedMediaFile.set(null);
+        this.mediaRemoved.set(false);
 
-      this.existingMediaUrl.set(selected.media?.url ?? null);
-      this.existingMediaType.set(selected.media?.type ?? null);
+        this.existingMediaUrl.set(selected.media?.url ?? null);
+        this.existingMediaType.set(selected.media?.type ?? null);
 
-      this.article.set({
-        title: selected.title,
-        description: selected.description,
-        content: selected.content,
-        authorId: selected.authorId,
-        media: null
+        this.article.set({
+          title: selected.title,
+          description: selected.description,
+          content: selected.content,
+          authorId: selected.authorId,
+          media: null
+        });
       });
     });
   }
@@ -208,17 +216,21 @@ export class ArticleEdit implements OnDestroy {
   onSubmit(): void {
     this.articleEditForm().markAsTouched();
 
-    if(!this.articleEditForm().valid()) {
+    if (!this.articleEditForm().valid() || this.submitting()) {
       return;
     }
 
     const selected = this.articles.selectedArticle();
 
-    if (!selected) return;
+    if (!selected) {
+      return;
+    }
 
     const file = this.selectedMediaFile();
 
-    // Un nouveau fichier doit être uploadé avant la mise à jour.
+    this.submitting.set(true);
+
+    // Cas 1 : remplacement du média
     if (file) {
       this.mediasApi.upload(file).subscribe({
         next: uploadedMedia => {
@@ -228,17 +240,24 @@ export class ArticleEdit implements OnDestroy {
             media: this.mapUploadedMedia(uploadedMedia),
           });
         },
+
         error: error => {
           console.error('Erreur lors de l’upload du média :', error);
-          alert("L'envoi du média a échoué. L'article n'a pas été modifié.");
+
+          this.submitting.set(false);
+
+          alert( "L'envoi du média a échoué. L'article n'a pas été modifié.");
         },
       });
 
       return;
     }
-    // Aucun nouveau fichier : suppression ou conservation du média existant.
+
+    // Cas 2 : conservation ou suppression du média existant
+    const { media, ...articleFields } = this.article();
+
     const payload: UpdateArticleItem = {
-      ...this.article(),
+      ...articleFields,
       id: selected.id,
       ...(this.mediaRemoved() ? { removeMedia: true } : {}),
     };
@@ -250,6 +269,9 @@ export class ArticleEdit implements OnDestroy {
   onCancel(): void {
 
     this.clearMediaPreview();
+
+    this.selectedMediaFile.set(null);
+    this.mediaRemoved.set(false);
 
     this.articles.clearSelection();
 
@@ -272,28 +294,44 @@ export class ArticleEdit implements OnDestroy {
   }
 
   private updateArticle(payload: UpdateArticleItem): void {
+    this.articles.update(
+      payload,
 
-    this.articles.update(payload, updatedArticle => {
+      // Succès de la mise à jour
+      updatedArticle => {
+        this.selectedMediaFile.set(null);
 
-      // Réinitialiser le fichier sélectionné
-      this.selectedMediaFile.set(null);
+        this.clearMediaPreview();
 
-      // Libérer l'URL de prévisualisation
-      this.clearMediaPreview();
+        this.existingMediaUrl.set(
+          updatedArticle.media?.url ?? null
+        );
 
-      // Actualiser les informations du média
-      this.existingMediaUrl.set(updatedArticle.media?.url ?? null);
-      this.existingMediaType.set(updatedArticle.media?.type ?? null);
+        this.existingMediaType.set(
+          updatedArticle.media?.type ?? null
+        );
 
-      // Réinitialiser l'état de suppression
-      this.mediaRemoved.set(false);
+        this.mediaRemoved.set(false);
 
-      // Quitter le formulaire
-      this.articles.clearSelection();
-      this.router.navigate(['/article']);
+        this.submitting.set(false);
 
-    });
+        this.articles.clearSelection();
 
+        this.router.navigate(['/article']);
+      },
+
+      // Échec de la mise à jour
+      error => {
+        console.error(
+          'Erreur lors de la modification de l’article :',
+          error
+        );
+
+        this.submitting.set(false);
+
+        alert("La modification de l'article a échoué. Vérifie les informations et réessaie.");
+      }
+    );
   }
 
   ngOnDestroy(): void {
