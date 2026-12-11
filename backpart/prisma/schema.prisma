@@ -148,3 +148,33 @@ enum Role {
   ADMIN
   USER
 }
+
+enum CloudinaryCleanupStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model CloudinaryCleanupJob {
+  id Int @id @default(autoincrement())
+
+  publicId     String
+  resourceType String
+
+  status CloudinaryCleanupStatus @default(PENDING)
+
+  attempts    Int      @default(0)
+  maxAttempts Int      @default(10)
+  nextAttemptAt DateTime @default(now())
+
+  lastError String? @db.Text
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  @@index([status, nextAttemptAt])
+  @@index([publicId])
+  @@map("cloudinary_cleanup_jobs")
+}
