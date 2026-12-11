@@ -9,10 +9,14 @@ import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
 import { Role } from '@prisma/client';
 import type { RequestWithUser } from 'src/auth/interfaces/request-with-user.interface';
+import { CloudinaryService } from 'src/media/cloudinary.service';
 
 @Injectable()
 export class ArticlesService {
-  constructor(private readonly databaseService: DatabaseService) {}
+  constructor(
+    private readonly databaseService: DatabaseService,
+    private readonly cloudinaryService: CloudinaryService,
+  ) {}
 
   async create(
     createArticleDto: CreateArticleDto,
@@ -87,7 +91,7 @@ export class ArticlesService {
   }
 
   async update(id: number, updateArticleDto: UpdateArticleDto) {
-    await this.findOne(id);
+    const previousArticle = await this.findOne(id);
 
     const { media, removeMedia, ...articleData } = updateArticleDto;
 
@@ -119,7 +123,8 @@ export class ArticlesService {
           }
         : {};
 
-    return this.databaseService.article.update({
+    // 2. Mettre à jour l'article dans PostgreSQL.
+    const updatedArticle = await this.databaseService.article.update({
       where: { id },
       data: {
         ...articleData,
@@ -136,17 +141,60 @@ export class ArticlesService {
         },
       },
     });
+
+    // 3. Supprimer l'ancien média uniquement si le média a changé.
+    const oldPublicId = previousArticle.mediaPublicId;
+    const oldMediaType = previousArticle.mediaType;
+
+    const mediaWasChanged = removeMedia === true || media !== undefined;
+
+    const oldMediaIsDifferent =
+      oldPublicId !== updatedArticle.mediaPublicId ||
+      oldMediaType !== updatedArticle.mediaType;
+
+    if (mediaWasChanged && oldPublicId && oldMediaType && oldMediaIsDifferent) {
+      await this.cleanupCloudinaryMedia(oldPublicId, oldMediaType);
+    }
+
+    return updatedArticle;
   }
 
   async remove(id: number): Promise<Article> {
-    const article = await this.databaseService.article.findUnique({
+    // 1. Récupérer l'article et ses métadonnées média.
+    const article = await this.findOne(id);
+
+    // 2. Supprimer l'article dans PostgreSQL.
+    const deletedArticle = await this.databaseService.article.delete({
       where: { id },
     });
-    if (!article) {
-      throw new NotFoundException('Article not found.');
+
+    // 3. Supprimer le média Cloudinary après la suppression en base.
+    if (article.mediaPublicId && article.mediaType) {
+      await this.cleanupCloudinaryMedia(
+        article.mediaPublicId,
+        article.mediaType,
+      );
     }
-    return await this.databaseService.article.delete({
-      where: { id },
-    });
+
+    return deletedArticle;
+  }
+
+  // Nouvelle méthode privée
+  private async cleanupCloudinaryMedia(
+    publicId: string,
+    mediaType: 'IMAGE' | 'VIDEO',
+  ): Promise<void> {
+    const resourceType = mediaType === 'IMAGE' ? 'image' : 'video';
+
+    try {
+      await this.cloudinaryService.delete(publicId, resourceType);
+
+      console.log(`Média Cloudinary supprimé : ${publicId}`);
+    } catch (error) {
+      console.error(
+        `Impossible de supprimer le média Cloudinary ${publicId} :`,
+        error,
+      );
+    }
   }
 }

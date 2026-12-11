@@ -42,6 +42,40 @@ export class CloudinaryService {
     return this.upload(file, 'video');
   }
 
+  async delete(
+    publicId: string,
+    resourceType: CloudinaryResourceType,
+  ): Promise<void> {
+    if (!publicId?.trim()) {
+      throw new BadRequestException('Identifiant Cloudinary absent.');
+    }
+
+    try {
+      const result: unknown = await this.cloudinary.uploader.destroy(publicId, {
+        resource_type: resourceType,
+        invalidate: true,
+      });
+
+      if (
+        typeof result !== 'object' ||
+        result === null ||
+        !('result' in result) ||
+        typeof result.result !== 'string'
+      ) {
+        throw new Error('Réponse Cloudinary invalide.');
+      }
+
+      if (result.result !== 'ok' && result.result !== 'not found') {
+        throw new Error(
+          `Cloudinary n'a pas confirmé la suppression : ${result.result}`,
+        );
+      }
+    } catch (error) {
+      console.error('Cloudinary deletion error:', error);
+      throw new Error('Échec de la suppression du média sur Cloudinary.');
+    }
+  }
+
   private async upload(
     file: Express.Multer.File,
     resourceType: CloudinaryResourceType,
