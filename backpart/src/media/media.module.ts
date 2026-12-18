@@ -5,7 +5,7 @@ import { CloudinaryProvider } from './providers/cloudinary.provider';
 import { CloudinaryCleanupService } from './cloudinary-cleanup.service';
 import { DatabaseModule } from 'src/database/database.module';
 import { CloudinaryCleanupWorker } from './cloudinary-cleanup.worker';
-import { CloudinaryCleanupScheduler } from './cloudinary-cleanup.scheduler';
+// import { CloudinaryCleanupScheduler } from './cloudinary-cleanup.scheduler';
 
 @Module({
   imports: [DatabaseModule],
@@ -15,7 +15,7 @@ import { CloudinaryCleanupScheduler } from './cloudinary-cleanup.scheduler';
     CloudinaryService,
     CloudinaryCleanupService,
     CloudinaryCleanupWorker,
-    CloudinaryCleanupScheduler,
+    // CloudinaryCleanupScheduler,
   ],
   exports: [
     CloudinaryService,
