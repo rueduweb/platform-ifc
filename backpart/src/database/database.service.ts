@@ -20,6 +20,17 @@ export class DatabaseService
     super({ adapter });
 
     this.pool = pool;
+    this.pool.on('connect', () => {
+      console.log('[PG POOL] Nouvelle connexion créée.');
+    });
+
+    this.pool.on('remove', () => {
+      console.log('[PG POOL] Connexion retirée du pool.');
+    });
+
+    this.pool.on('error', (error: Error) => {
+      console.error('[PG POOL] Erreur sur une connexion inactive :', error);
+    });
   }
 
   async onModuleInit(): Promise<void> {
