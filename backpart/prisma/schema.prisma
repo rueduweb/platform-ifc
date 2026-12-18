@@ -156,18 +156,28 @@ enum CloudinaryCleanupStatus {
   FAILED
 }
 
+enum CloudinaryResourceType {
+  image
+  video
+}
+
 model CloudinaryCleanupJob {
   id Int @id @default(autoincrement())
 
   publicId     String
-  resourceType String
+  resourceType CloudinaryResourceType
 
   status CloudinaryCleanupStatus @default(PENDING)
 
   attempts    Int      @default(0)
   maxAttempts Int      @default(10)
   nextAttemptAt DateTime @default(now())
+  
+  recoveries    Int @default(0)
+  maxRecoveries Int @default(10)
 
+  lockedAt DateTime?
+  lockToken String? @db.Uuid
   lastError String? @db.Text
 
   createdAt   DateTime  @default(now())
