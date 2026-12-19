@@ -50,12 +50,12 @@ export class Dashboard implements OnInit{
 
     color: '#079fdb',
 
-    num: 0,
+    num: 2,
     all: 20,
 
     stat1: {
       stat: 'Buts',
-      val: 14,
+      val: 20,
     },
 
     stat2: {
@@ -64,7 +64,7 @@ export class Dashboard implements OnInit{
     },
     stat3: {
       stat: 'Concédés',
-      val: 16,
+      val: 30,
     },
 
     routeLink1: {
@@ -92,7 +92,7 @@ export class Dashboard implements OnInit{
 
     color: '#64b484',
 
-    num: 4,
+    num: 9,
     all: 26,
 
     stat1: {
@@ -106,7 +106,7 @@ export class Dashboard implements OnInit{
     },
     stat3: {
       stat: 'D',
-      val: 2,
+      val: 5,
     },
 
     routeLink1: {
@@ -128,13 +128,13 @@ export class Dashboard implements OnInit{
   readonly dataUsers = signal<DashUsers>({
     title: 'Utilisateurs',
     color: 'orange',
-    all: 1,
+    all: 3,
     subtitle: 'Admins',
-    num: 1,
+    num: 2,
     connected: {
-      user: 0,
+      user: 1,
       author: 1,
-      admin: 1,
+      admin: 2,
     },
     routeLinks: [
       {
@@ -145,7 +145,7 @@ export class Dashboard implements OnInit{
     stats: [
       {
         stat: 'Utilisateurs',
-        val: 0
+        val: 3
       },
       {
         stat: 'auteurs',
