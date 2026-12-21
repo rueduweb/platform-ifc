@@ -25,9 +25,19 @@ model User {
   @@map("users")
 }
 
-enum ArticleMediaType {
-  IMAGE
-  VIDEO
+model Media {
+  id        String  @id @default(cuid())
+  public_id String? @unique
+  type      String
+  size      Int
+  url       String
+
+  articleId Int
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@map("medias")
 }
 
 model Article {
@@ -36,14 +46,7 @@ model Article {
   description String
   content     String
 
-  // Média associé à l'article
-  mediaUrl      String?           @db.VarChar(2048)
-  mediaType     ArticleMediaType?
-  mediaPublicId String?
-  mediaFormat   String?
-  mediaSize     Int?
-  mediaWidth    Int?
-  mediaHeight   Int?
+  medias   Media[]
 
   authorId Int
   author   User @relation(fields: [authorId], references: [id], onDelete: Restrict)
@@ -149,42 +152,3 @@ enum Role {
   USER
 }
 
-enum CloudinaryCleanupStatus {
-  PENDING
-  PROCESSING
-  COMPLETED
-  FAILED
-}
-
-enum CloudinaryResourceType {
-  image
-  video
-}
-
-model CloudinaryCleanupJob {
-  id Int @id @default(autoincrement())
-
-  publicId     String
-  resourceType CloudinaryResourceType
-
-  status CloudinaryCleanupStatus @default(PENDING)
-
-  attempts    Int      @default(0)
-  maxAttempts Int      @default(10)
-  nextAttemptAt DateTime @default(now())
-  
-  recoveries    Int @default(0)
-  maxRecoveries Int @default(10)
-
-  lockedAt DateTime?
-  lockToken String? @db.Uuid
-  lastError String? @db.Text
-
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  completedAt DateTime?
-
-  @@index([status, nextAttemptAt])
-  @@index([publicId])
-  @@map("cloudinary_cleanup_jobs")
-}
