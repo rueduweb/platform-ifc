@@ -22,6 +22,12 @@ export interface CloudinaryUploadResult {
   width?: number;
   height?: number;
 }
+export interface UploadedMediaFile {
+  buffer: Buffer;
+  size: number;
+  mimetype: string;
+  originalname: string;
+}
 
 @Injectable()
 export class CloudinaryService {
@@ -30,15 +36,11 @@ export class CloudinaryService {
     private readonly cloudinary: typeof Cloudinary,
   ) {}
 
-  async uploadImage(
-    file: Express.Multer.File,
-  ): Promise<CloudinaryUploadResult> {
+  async uploadImage(file: UploadedMediaFile): Promise<CloudinaryUploadResult> {
     return this.upload(file, 'image');
   }
 
-  async uploadVideo(
-    file: Express.Multer.File,
-  ): Promise<CloudinaryUploadResult> {
+  async uploadVideo(file: UploadedMediaFile): Promise<CloudinaryUploadResult> {
     return this.upload(file, 'video');
   }
 
@@ -77,7 +79,7 @@ export class CloudinaryService {
   }
 
   private async upload(
-    file: Express.Multer.File,
+    file: UploadedMediaFile,
     resourceType: CloudinaryResourceType,
   ): Promise<CloudinaryUploadResult> {
     if (!file?.buffer?.length) {

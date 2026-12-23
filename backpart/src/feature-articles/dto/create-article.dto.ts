@@ -5,43 +5,7 @@ import {
   MinLength,
   MaxLength,
   IsPositive,
-  IsOptional,
-  IsEnum,
-  IsUrl,
-  ValidateNested,
 } from 'class-validator';
-import { Type } from 'class-transformer';
-import { ArticleMediaType } from '@prisma/client';
-
-export class CreateArticleMediaDto {
-  @IsString()
-  @IsNotEmpty()
-  publicId: string;
-
-  @IsUrl({ protocols: ['https'], require_protocol: true })
-  url: string;
-
-  @IsEnum(ArticleMediaType)
-  type: ArticleMediaType;
-
-  @IsString()
-  @IsNotEmpty()
-  format: string;
-
-  @IsInt()
-  @IsPositive()
-  size: number;
-
-  @IsOptional()
-  @IsInt()
-  @IsPositive()
-  width?: number;
-
-  @IsOptional()
-  @IsInt()
-  @IsPositive()
-  height?: number;
-}
 
 export class CreateArticleDto {
   @IsString({ message: 'Ce doit être une chaîne de caractères.' })
@@ -66,9 +30,4 @@ export class CreateArticleDto {
   @IsNotEmpty({ message: 'Ce champ est requis.' })
   @IsPositive()
   authorId: number;
-
-  @IsOptional()
-  @ValidateNested()
-  @Type(() => CreateArticleMediaDto)
-  media?: CreateArticleMediaDto | null;
 }

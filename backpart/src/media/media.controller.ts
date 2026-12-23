@@ -1,62 +1,42 @@
 import {
-  BadRequestException,
   Controller,
-  Post,
-  UploadedFile,
-  UseInterceptors,
+  Get,
+  Delete,
+  Param,
+  HttpCode,
+  UseGuards,
+  Request,
 } from '@nestjs/common';
 
-import { FileInterceptor } from '@nestjs/platform-express';
-import { memoryStorage } from 'multer';
+import { MediaService } from './media.service';
 
-import { CloudinaryService } from './cloudinary.service';
+import { Role } from '@prisma/client';
+import { Roles } from 'src/auth/decorators/roles.decorator';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import type { RequestWithUser } from 'src/auth/interfaces/request-with-user.interface';
 
-@Controller('medias')
+@Controller('media')
 export class MediaController {
-  constructor(private readonly cloudinaryService: CloudinaryService) {}
+  constructor(private readonly mediaService: MediaService) {}
 
-  @Post('upload/image')
-  @UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: {
-        fileSize: 50 * 1024 * 1024, // 50 MB
-      },
-    }),
-  )
-  uploadImage(@UploadedFile() file: Express.Multer.File) {
-    this.validateFile(file, ['image/jpeg', 'image/png', 'image/webp']);
-
-    return this.cloudinaryService.uploadImage(file);
+  @Get()
+  @HttpCode(200)
+  findAll() {
+    return this.mediaService.findAll();
   }
 
-  @Post('upload/video')
-  @UseInterceptors(
-    FileInterceptor('file', {
-      storage: memoryStorage(),
-      limits: {
-        fileSize: 50 * 1024 * 1024, // 50 MB
-      },
-    }),
-  )
-  uploadVideo(@UploadedFile() file: Express.Multer.File) {
-    console.log('MIME TYPE:', file?.mimetype);
-    console.log('ORIGINAL NAME:', file?.originalname);
-    this.validateFile(file, ['video/mp4', 'video/webm']);
-
-    return this.cloudinaryService.uploadVideo(file);
+  @Get(':id')
+  @HttpCode(200)
+  findOne(@Param('id') id: string) {
+    return this.mediaService.findOne(id);
   }
 
-  private validateFile(
-    file: Express.Multer.File | undefined,
-    allowedMimeTypes: string[],
-  ): void {
-    if (!file) {
-      throw new BadRequestException('Aucun fichier reçu.');
-    }
-
-    if (!allowedMimeTypes.includes(file.mimetype)) {
-      throw new BadRequestException('Format de fichier non autorisé.');
-    }
+  @Delete(':id')
+  @HttpCode(200)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.USER, Role.ADMIN)
+  remove(@Param('id') id: string, @Request() req: RequestWithUser) {
+    return this.mediaService.remove(id, req.user);
   }
 }

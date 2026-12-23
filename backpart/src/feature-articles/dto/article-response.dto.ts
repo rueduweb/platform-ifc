@@ -1,13 +1,11 @@
-import { ArticleMediaType } from '@prisma/client';
-
-export interface ArticleMediaResponse {
-  publicId: string;
-  url: string;
-  type: ArticleMediaType;
-  format: string;
+export interface MediaResponse {
+  id: string;
+  public_id: string | null;
+  type: string;
   size: number;
-  width?: number;
-  height?: number;
+  url: string;
+  articleId: number;
+  createdAt: Date;
 }
 
 export type ArticleResponse = {
@@ -16,7 +14,7 @@ export type ArticleResponse = {
   description: string;
   content: string;
   authorId: number;
-  media: ArticleMediaResponse | null;
+  medias: MediaResponse[];
   author: {
     id: number;
     username: string;
