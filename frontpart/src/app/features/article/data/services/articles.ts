@@ -57,7 +57,11 @@ export class Articles {
     );
   }
 
-  loadOne(id: number): void {
+  loadOne(
+    id: number,
+    onSuccess?: (article: Article) => void,
+    onError?: (error: unknown) => void
+  ): void {
     this.handleRequest(
       this.api.getOneById(id),
       (article, state) => {
@@ -72,7 +76,9 @@ export class Articles {
 
           selectedId: article.id,
         };
-      }
+      },
+      onSuccess,
+      onError
     );
   }
 

@@ -1,15 +1,36 @@
-import { Component, computed, effect, inject, OnInit, OnDestroy, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  OnInit,
+  OnDestroy,
+  signal,
+} from '@angular/core';
 
-import { ArticleMedia, articleSchema, prepareEmptyArticle } from '../../data/models/article.model';
+import {
+  articleSchema,
+  prepareEmptyArticle,
+} from '../../data/models/article.model';
+
+import {
+  SelectedMediaFile,
+} from '../../../media/data/models/media.model';
+
 import { form, FormField, FormRoot } from '@angular/forms/signals';
+
 import { UsersApi } from '../../../user/data/services/users-api';
 import { MediasApi } from '../../../media/data/services/medias-api';
 import { Articles } from '../../data/services/articles';
+
 import { Router } from '@angular/router';
 
-import { CurrentUser, UserModel } from '../../../user/data/models/user.model';
+import {
+  CurrentUser,
+  UserModel,
+} from '../../../user/data/models/user.model';
 
-import { UploadedMedia } from '../../../media/data/models/media.model';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-article-form',
@@ -23,11 +44,16 @@ export class ArticleForm implements OnInit, OnDestroy {
   private readonly articles = inject(Articles);
   private readonly router = inject(Router);
 
-  readonly editing = computed(() => this.articles.selectedArticle() !== null);
+  readonly editing = computed(
+    () => this.articles.selectedArticle() !== null
+  );
 
   readonly article = signal(prepareEmptyArticle());
 
-  protected readonly articleForm = form(this.article, articleSchema);
+  protected readonly articleForm = form(
+    this.article,
+    articleSchema
+  );
 
   protected readonly currentUser = signal<CurrentUser | null>(null);
 
@@ -39,73 +65,84 @@ export class ArticleForm implements OnInit, OnDestroy {
     () => this.currentUser()?.role === 'ADMIN'
   );
 
-  protected changeAuthor(event: Event) {
-    const value = Number((event.target as HTMLSelectElement).value);
+  protected readonly selectedMediaFiles = signal<SelectedMediaFile[]>([]);
+
+  protected changeAuthor(event: Event): void {
+    const value = Number(
+      (event.target as HTMLSelectElement).value
+    );
 
     this.article.update(article => ({
       ...article,
-      authorId: value
+      authorId: value,
     }));
   }
 
-  protected readonly selectedMediaFile = signal<File | null>(null);
-
-  protected readonly mediaPreviewUrl = signal<string | null>(null);
-
-  protected readonly selectedMediaType = computed(() => {
-    const file = this.selectedMediaFile();
-
-    if (file?.type.startsWith('image/')) return 'IMAGE';
-
-    if (file?.type.startsWith('video/')) return 'VIDEO';
-
-    return null;
-  });
-
   protected onMediaSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+    const files = Array.from(input.files ?? []);
 
-    if (!file) return;
+    if (!files.length) return;
 
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm'];
+    const allowedTypes = [
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/gif',
+      'video/mp4',
+      'video/webm',
+      'video/quicktime',
+    ];
 
-    if (!allowedTypes.includes(file.type)) {
-      alert('Format de fichier non autorisé.');
-      input.value = '';
-      return;
+    const maxSize = 50 * 1024 * 1024;
+
+    const currentFiles = this.selectedMediaFiles();
+    const newFiles: SelectedMediaFile[] = [];
+
+    for (const file of files) {
+      if (!allowedTypes.includes(file.type)) {
+        alert(
+          `Le fichier "${file.name}" possède un format non autorisé.`
+        );
+        continue;
+      }
+
+      if (file.size > maxSize) {
+        alert(
+          `Le fichier "${file.name}" dépasse la limite de 50 Mo.`
+        );
+        continue;
+      }
+
+      newFiles.push({
+        file,
+        type: file.type.startsWith('image/') ? 'image' : 'video',
+        previewUrl: URL.createObjectURL(file),
+      });
     }
 
-    // Limite indicative : 50 Mo
-    if (file.size > 50 * 1024 * 1024) {
-      alert('Le fichier ne doit pas dépasser 50 Mo.');
-      input.value = '';
-      return;
+    this.selectedMediaFiles.set([
+      ...currentFiles,
+      ...newFiles,
+    ]);
+
+    // Permet de sélectionner à nouveau le même fichier.
+    input.value = '';
+  }
+
+  protected removeSelectedMedia(index: number): void {
+    const files = [...this.selectedMediaFiles()];
+    const [removed] = files.splice(index, 1);
+
+    if (removed) {
+      URL.revokeObjectURL(removed.previewUrl);
     }
 
-    this.clearMediaPreview();
-
-    this.selectedMediaFile.set(file);
-
-    this.mediaPreviewUrl.set(URL.createObjectURL(file));
+    this.selectedMediaFiles.set(files);
   }
 
-  protected removeMedia(): void {
-    this.clearMediaPreview();
-
-    this.selectedMediaFile.set(null);
-  }
-
-  private clearMediaPreview(): void {
-    const url = this.mediaPreviewUrl();
-
-    if (url) {
-      URL.revokeObjectURL(url);
-      this.mediaPreviewUrl.set(null);
-    }
-  }
-
-  constructor() { // à ajouter parce que authorId est obligatoire.
+  constructor() {
+    // authorId est obligatoire dans le formulaire.
     effect(() => {
       const user = this.currentUser();
 
@@ -129,7 +166,7 @@ export class ArticleForm implements OnInit, OnDestroy {
           this.usersService.getUsers().subscribe({
             next: users => {
               this.users.set(users);
-            }
+            },
           });
         } else {
           this.users.set([{
@@ -139,21 +176,19 @@ export class ArticleForm implements OnInit, OnDestroy {
             role: user.role,
             articles: user.articles,
             createdAt: null,
-            updatedAt: null
+            updatedAt: null,
           }]);
 
           this.article.update(article => ({
             ...article,
-            authorId: user.id
+            authorId: user.id,
           }));
         }
-      }
+      },
     });
   }
 
-
   onSubmit(): void {
-
     this.articleForm().markAsTouched();
 
     if (!this.articleForm().valid() || this.submitting()) {
@@ -165,61 +200,105 @@ export class ArticleForm implements OnInit, OnDestroy {
     }
 
     const articleData = this.article();
-    const file = this.selectedMediaFile();
+    const files = this.selectedMediaFiles();
 
     this.submitting.set(true);
 
-    // Cas 1 : création sans média
-    if (!file) {
-      this.articles.create(
-        {
-          ...articleData,
-          media: null
-        },
-        () => {
-          this.resetArticle();
-          this.submitting.set(false);
-        },
-        error => {
-          console.error('Erreur création article :', error);
-          this.submitting.set(false);
-        }
-      );
-
-      return;
-    }
-
-    // Cas 2 : upload du média avant la création
-    this.mediasApi.upload(file).subscribe({
-      next: uploadedMedia => {
-        const media = this.mapUploadedMedia(uploadedMedia);
-
-        this.articles.create(
-          {
-            ...articleData,
-            media
-          },
-          () => {
-            this.resetArticle();
-            this.submitting.set(false);
-          },
-          error => {
-            console.error('Erreur création article :', error);
-            this.submitting.set(false);
-          }
-        );
+    // 1. Création de l'article.
+    this.articles.create(
+      {
+        ...articleData,
       },
 
-      error: error => {
-        console.error('Erreur upload média :', error);
+      // 2. L'article créé est retourné par le backend.
+      createdArticle => {
+        // Aucun média sélectionné : création terminée.
+        if (files.length === 0) {
+          this.finishCreation();
+          return;
+        }
+
+        // 3. Upload des médias avec l'id de l'article créé.
+        const uploadRequests = files.map(selected =>
+          this.mediasApi.upload(
+            createdArticle.id,
+            selected.file
+          )
+        );
+
+        forkJoin(uploadRequests).subscribe({
+          next: () => {
+            // 4. Recharge l'article pour récupérer ses médias.
+            this.articles.loadOne(
+              createdArticle.id,
+              () => this.finishCreation(),
+              error => {
+                console.error(
+                  'Erreur lors du rechargement de l’article :',
+                  error
+                );
+
+                this.finishCreation();
+
+                alert(
+                  "L'article a été créé et les médias envoyés, mais son rechargement a échoué."
+                );
+              }
+            );
+          },
+
+          error: error => {
+            console.error(
+              'Erreur lors de l’upload des médias :',
+              error
+            );
+
+            // Certains médias ont éventuellement pu être envoyés.
+            // On recharge l'article pour récupérer son état réel.
+            this.articles.loadOne(
+              createdArticle.id,
+              () => {
+                this.finishCreation();
+
+                alert(
+                  "L'article a été créé, mais au moins un média n'a pas pu être envoyé."
+                );
+              },
+              refreshError => {
+                console.error(
+                  'Erreur lors du rechargement de l’article :',
+                  refreshError
+                );
+
+                this.finishCreation();
+
+                alert(
+                  "L'article a été créé, mais l'envoi de certains médias ou le rechargement a échoué."
+                );
+              }
+            );
+          },
+        });
+      },
+
+      error => {
+        console.error(
+          'Erreur lors de la création de l’article :',
+          error
+        );
 
         this.submitting.set(false);
 
         alert(
-          "Impossible d'envoyer le média. L'article n'a pas été créé."
+          "La création de l'article a échoué."
         );
       }
-    });
+    );
+  }
+
+  private finishCreation(): void {
+    this.resetArticle();
+    this.submitting.set(false);
   }
 
   onCancel(): void {
@@ -230,31 +309,27 @@ export class ArticleForm implements OnInit, OnDestroy {
   private resetArticle(): void {
     const currentUser = this.currentUser();
 
-    this.clearMediaPreview();
-    this.selectedMediaFile.set(null);
+    this.clearMediaPreviews();
+
+    this.selectedMediaFiles.set([]);
 
     this.article.set({
       ...prepareEmptyArticle(),
-      authorId: currentUser?.role === 'USER' ? currentUser.id : 0
+      authorId: currentUser?.role === 'USER'
+        ? currentUser.id
+        : 0,
     });
 
     this.articleForm().reset();
   }
 
-  private mapUploadedMedia(media: UploadedMedia): ArticleMedia {
-    return {
-      publicId: media.publicId,
-      url: media.url,
-      type: media.resourceType === 'image' ? 'IMAGE' : 'VIDEO',
-      format: media.format,
-      size: media.size,
-      width: media.width,
-      height: media.height
-    };
+  private clearMediaPreviews(): void {
+    for (const selected of this.selectedMediaFiles()) {
+      URL.revokeObjectURL(selected.previewUrl);
+    }
   }
 
   ngOnDestroy(): void {
-    this.clearMediaPreview();
+    this.clearMediaPreviews();
   }
-
 }

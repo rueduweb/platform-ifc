@@ -1,3 +1,4 @@
+
 <section class="form-page w-full rounded-lg bg-white">
 
   <form
@@ -37,6 +38,7 @@
             [formField]="articleForm.title"
             class=" cust-field w-full rounded-full border border-gray-300 px-5 py-3
             focus:outline-none focus:ring-2 focus:ring-gray-300">
+
           @if (articleForm.title().touched() && articleForm.title().invalid()) {
             @for (error of articleForm.title().errors(); track error.kind) {
               <small class="error text-red-400">
@@ -48,8 +50,9 @@
 
         <div>
           <label class="cust-label block mb-2 text-gray-600">
-              Auteur
+            Auteur
           </label>
+
           <select
             [value]="article().authorId"
             (change)="changeAuthor($event)"
@@ -70,38 +73,6 @@
             }
 
           </select>
-          <!-- @if(isAdmin()){
-            <select
-                [value]="article().authorId"
-                (change)="changeAuthor($event)"
-                class="cust-field w-full rounded-full border border-gray-300 px-5 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-gray-300">
-
-                <option [value]="0">
-                    Choisir un auteur
-                </option>
-
-                @for (user of users(); track user.id) {
-
-                    <option [value]="user.id">
-                        {{user.id}} - {{ user.username }}
-                    </option>
-
-                }
-
-            </select>
-          } @else {
-            <input
-              type="text"
-              [value]="currentUser()?.username ?? ''"
-              readonly
-              class="cust-field w-full rounded-full border border-gray-300 px-5 py-3 bg-gray-100"
-            >
-            @if (currentUser()) {
-              <small class="text-gray-500">
-                ID : {{ currentUser()!.id }}
-              </small>
-            }
-          } -->
 
           @if (articleForm.authorId().touched() && articleForm.authorId().invalid()) {
             @for (error of articleForm.authorId().errors(); track error.kind) {
@@ -114,7 +85,7 @@
 
         <div>
           <label class="cust-label block mb-2 text-gray-600">
-              Description
+            Description
           </label>
 
           <textarea
@@ -122,6 +93,7 @@
             [formField]="articleForm.description"
             class="cust-field w-full rounded-3xl border border-gray-300 p-4 resize-none focus:outline-none focus:ring-2 focus:ring-gray-300">
           </textarea>
+
           @if (articleForm.description().touched() && articleForm.description().invalid()) {
             @for (error of articleForm.description().errors(); track error.kind) {
               <small class="error text-red-400">
@@ -133,49 +105,80 @@
 
         <div>
           <label class="cust-label block mb-2 text-gray-600">
-              Support visuel
+            Support visuel
           </label>
 
           <input
             type="file"
-            accept=".jpg, .jpeg, .png, .mp4, .webm"
+            multiple
+            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
             (change)="onMediaSelected($event)"
+            [disabled]="submitting()"
             class=" cust-field block w-full rounded-full border
             border-gray-300 px-4 py-2 text-gray-400">
 
-          <!-- Prévisualisation -->
-          @if (mediaPreviewUrl()) {
-            <div class="mt-4 relative">
+          <!-- Prévisualisation des médias sélectionnés -->
 
-              @if (selectedMediaType() === 'IMAGE') {
-                <img
-                  [src]="mediaPreviewUrl()"
-                  alt="Prévisualisation de l'image"
-                  class="max-h-64 w-full rounded-xl object-contain"
-                >
+          @if (selectedMediaFiles().length > 0) {
+
+            <div
+              class="mt-4 space-y-4"
+              [class.max-h-96]="selectedMediaFiles().length > 1"
+              [class.overflow-y-auto]="selectedMediaFiles().length > 1"
+              [class.pr-2]="selectedMediaFiles().length > 1"
+            >
+
+              @for (selected of selectedMediaFiles(); track selected.previewUrl; let i = $index) {
+
+                <div class="relative rounded-lg border border-gray-200 p-3">
+
+                  @if (selected.type === 'image') {
+                    <img
+                      [src]="selected.previewUrl"
+                      [alt]="'Prévisualisation de ' + selected.file.name"
+                      class="max-h-64 w-full rounded-xl object-contain"
+                    >
+                  }
+
+                  @if (selected.type === 'video') {
+                    <video
+                      [src]="selected.previewUrl"
+                      controls
+                      class="max-h-64 w-full rounded-xl"
+                    ></video>
+                  }
+
+                  <p class="mt-2 text-sm text-gray-600">
+                    {{ selected.file.name }}
+                  </p>
+
+                  <p class="text-sm text-gray-500">
+                    {{ (selected.file.size / 1024 / 1024).toFixed(2) }} Mo
+                  </p>
+
+                  <button
+                    type="button"
+                    (click)="removeSelectedMedia(i)"
+                    [disabled]="submitting()"
+                    class="mt-3 cust-btn rounded-xl bg-red-500 px-4 py-2 text-white text-xs
+                    hover:bg-red-600 cursor-pointer disabled:opacity-50"
+                  >
+                    Supprimer
+                  </button>
+
+                </div>
+
               }
-
-              @if (selectedMediaType() === 'VIDEO') {
-                <video
-                  [src]="mediaPreviewUrl()"
-                  controls
-                  class="max-h-64 w-full rounded-xl"
-                ></video>
-              }
-
-              <button
-                type="button"
-                (click)="removeMedia()"
-                class="mt-3 rounded-lg bg-red-500 px-4 py-2 text-white"
-              >
-                Supprimer le média
-              </button>
 
             </div>
+
           }
+
+
         </div>
 
       </div>
+
 
       <!-- COLONNE DROITE -->
       <div class="cust-wrap">
@@ -189,6 +192,7 @@
           [formField]="articleForm.content"
           class="cust-field w-full rounded-3xl border border-gray-300 p-4 resize-none focus:outline-none focus:ring-2 focus:ring-gray-300">
         </textarea>
+
         @if (articleForm.content().touched() && articleForm.content().invalid()) {
           @for (error of articleForm.content().errors(); track error.kind) {
             <small class="error text-red-400">
@@ -197,16 +201,42 @@
           }
         }
 
+        <!-- ACTIONS -->
+        <footer class="cust-action mt-8 flex flex-wrap justify-end gap-3
+          sm:mt-10 sm:gap-5">
+
+          <button
+            type="button"
+            (click)="onCancel()"
+            [disabled]="submitting()"
+            class="cust-btn rounded-xl bg-gray-300 px-10 py-3 text-white
+            hover:bg-gray-400 cursor-pointer transition-all transition-300">
+            Annuler
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="articleForm().invalid() || submitting()"
+            class="cust-btn rounded-xl bg-green-500 px-10 py-3 text-white
+            hover:bg-green-600 text-white disabled:opacity-50 disabled:cursor-not-allowed
+            cursor-pointer transition-all transition-300">
+            {{ submitting() ? 'Enregistrement...' : 'Ajouter' }}
+          </button>
+
+        </footer>
+
       </div>
 
-      <!-- ACTIONS -->
-      <footer class="cust-action col-span-full mt-8 flex flex-wrap justify-end gap-3
+
+
+      <!-- <footer class="cust-action col-span-full mt-8 flex flex-wrap justify-end gap-3
         sm:mt-10 sm:gap-5"
       >
 
         <button
           type="button"
           (click)="onCancel()"
+          [disabled]="submitting()"
           class="cust-btn rounded-xl bg-gray-300 px-10 py-3 text-white
           hover:bg-gray-400 cursor-pointer transition-all transition-300">
           Annuler
@@ -221,11 +251,10 @@
           {{ submitting() ? 'Enregistrement...' : 'Ajouter' }}
         </button>
 
-      </footer>
+      </footer> -->
 
     </div>
 
   </form>
 
 </section>
-
