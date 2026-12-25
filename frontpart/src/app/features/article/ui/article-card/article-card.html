@@ -19,8 +19,59 @@ shadow-lg border border-neutral-300 overflow-hidden">
         {{ article().description }}
       </div>
 
-      <div class="mt-4 h-34 bg-neutral-200 flex items-center justify-center rounded">
-        image ou vidéo
+      <div class="mt-4 h-34 bg-neutral-200 flex items-center justify-center rounded relative overflow-hidden">
+
+        @if (article().medias.length === 0) {
+
+          <span class="text-sm text-gray-500">
+            Aucun média
+          </span>
+
+        } @else if (currentMedia(); as media) {
+
+          @if (media.type === 'image') {
+
+            <img
+              [src]="media.url"
+              [alt]="article().title"
+              class="h-full w-full object-cover"
+            >
+
+          } @else if (media.type === 'video') {
+
+            <video
+              [src]="media.url"
+              controls
+              preload="metadata"
+              class="h-full w-full object-contain"
+            ></video>
+
+          }
+
+          @if (article().medias.length > 1) {
+
+            <button
+              type="button"
+              (click)="previousMedia()"
+              class="absolute left-2 top-1/2 -translate-y-1/2 z-10 rounded-full bg-black/60 text-white px-2 py-1 cursor-pointer"
+              aria-label="Média précédent"
+            >
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <button
+              type="button"
+              (click)="nextMedia()"
+              class="absolute right-2 top-1/2 -translate-y-1/2 z-10 rounded-full bg-black/60 text-white px-2 py-1 cursor-pointer"
+              aria-label="Média suivant"
+            >
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+          }
+
+        }
+
       </div>
 
       <p class="mt-5 text-neutral-600 text-[0.9em]">
