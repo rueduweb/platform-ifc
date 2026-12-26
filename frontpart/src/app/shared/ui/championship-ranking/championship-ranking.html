@@ -1,3 +1,4 @@
+
 <section class="ranking-card">
 
   @if (ranking().length > 0) {
@@ -15,14 +16,12 @@
         données issues de www.football-loisirs-amateur.fr
       </div>
 
-
     </header>
 
-
     <!-- Tableau -->
-    <div class="ranking-table-wrapper overflow-x-auto">
+    <div class="ranking-table-wrapper">
 
-      <table class="ranking-table min-w-[750px] w-full">
+      <table class="ranking-table w-full">
 
         <thead>
           <tr>
@@ -30,7 +29,7 @@
 
             <th class="col-team">EQUIPE</th>
 
-            <th class="col-stat max-[579px]:hidden">MJ</th>
+            <th class="col-stat col-matches max-[579px]:hidden">MJ</th>
 
             <th class="col-stat">V</th>
 
@@ -46,9 +45,9 @@
 
             <th class="col-total whitespace-nowrap">TOTAL</th>
 
-            <th class="col-stat col-penalty min-w-[90px] whitespace-nowrap">PÉNALITÉ</th>
+            <th class="col-stat col-penalty whitespace-nowrap">PÉNALITÉ</th>
 
-            <th class="col-forfeit min-w-[85px] whitespace-nowrap">FORFAIT</th>
+            <th class="col-forfeit whitespace-nowrap">FORFAIT</th>
 
             @if (auth.user()?.role === 'ADMIN') {
               <th class="col-actions">ACTIONS</th>
@@ -95,7 +94,7 @@
               </td>
 
               <!-- Nb Matchs joués -->
-              <td class="stat-cell col-stat max-[579px]:hidden">
+              <td class="stat-cell col-stat col-matches max-[579px]:hidden">
                 {{ team.nbMatches }}
               </td>
 
@@ -138,14 +137,14 @@
               </td>
 
               <!-- Total -->
-              <td class="total-cell">
+              <td class="total-cell col-total">
                 <span class="total-badge">
                   {{ team.pts }}
                 </span>
               </td>
 
               <!-- Pénalités -->
-              <td class="stat-cell col-stat col-penalty min-w-[90px] whitespace-nowrap">
+              <td class="stat-cell col-stat col-penalty">
                 <span
                   class="inline-flex min-w-8 items-center justify-center
                   rounded-md bg-green-100 px-2 py-1 font-semibold
@@ -156,7 +155,7 @@
               </td>
 
               <!-- Forfaits -->
-              <td class="stat-cell col-forfeit min-w-[85px] whitespace-nowrap">
+              <td class="stat-cell col-forfeit">
                 {{ team.nbForfeit }}
               </td>
 
@@ -174,6 +173,7 @@
                   </button>
                 </td>
               }
+
             </tr>
 
           }
@@ -183,7 +183,6 @@
       </table>
 
     </div>
-
 
     <!-- Footer -->
     <footer class="ranking-footer">
@@ -217,6 +216,3 @@
   }
 
 </section>
-
-
-

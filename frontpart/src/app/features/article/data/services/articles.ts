@@ -1,30 +1,36 @@
 import { computed, inject, Service, signal } from '@angular/core';
-import { ArticlesApi } from './articles-api';
-import { Article, ArticlesState } from '../models/article.model';
 import { Observable } from 'rxjs';
+
+import { ArticlesApi } from './articles-api';
+
+import {
+  Article,
+  AddArticleItem,
+  ArticlesState,
+  UpdateArticleItem,
+} from '../models/article.model';
 
 @Service()
 export class Articles {
   private readonly api = inject(ArticlesApi);
 
-  private readonly state = signal<ArticlesState>({ // the state stays in the signal
+  private readonly state = signal<ArticlesState>({
     articles: [],
     selectedId: null,
     loading: false,
-    error: null
+    error: null,
   });
 
   // Selectors
+
   readonly articles = computed(() => this.state().articles);
 
   readonly loading = computed(() => this.state().loading);
 
   readonly selectedArticle = computed(() => {
-
     const { articles, selectedId } = this.state();
 
     return articles.find(a => a.id === selectedId) ?? null;
-
   });
 
   readonly error = computed(() => this.state().error);
@@ -32,8 +38,9 @@ export class Articles {
   readonly count = computed(() => this.articles().length);
 
   readonly sortedArticles = computed(() =>
-    [...this.articles()]
-        .sort((a,b)=>a.title.localeCompare(b.title))
+    [...this.articles()].sort((a, b) =>
+      a.title.localeCompare(b.title)
+    )
   );
 
   // Actions
@@ -41,15 +48,23 @@ export class Articles {
   loadArticles(): void {
     this.handleRequest(
       this.api.getAll(),
-      articles => ({ articles })
+      (articles, state) => ({
+        articles,
+        selectedId: articles.some(a => a.id === state.selectedId)
+          ? state.selectedId
+          : null,
+      })
     );
   }
 
-  loadOne(id: number): void {
+  loadOne(
+    id: number,
+    onSuccess?: (article: Article) => void,
+    onError?: (error: unknown) => void
+  ): void {
     this.handleRequest(
       this.api.getOneById(id),
       (article, state) => {
-
         const exists = state.articles.some(a => a.id === article.id);
 
         return {
@@ -58,36 +73,45 @@ export class Articles {
                 a.id === article.id ? article : a
               )
             : [...state.articles, article],
-          selectedId: article.id
-        };
 
-      }
+          selectedId: article.id,
+        };
+      },
+      onSuccess,
+      onError
     );
   }
 
   create(
-    article: Omit<Article, 'id'>,
-    onSuccess?: (article: Article) => void
+    article: AddArticleItem,
+    onSuccess?: (article: Article) => void,
+    onError?: (error: unknown) => void
   ): void {
     this.handleRequest(
       this.api.create(article),
-      (article, state) => {
-        onSuccess?.(article);
-
-        return {
-          articles: [...state.articles, article],
-          selectedId: article.id,
-        };
-      }
+      (createdArticle, state) => ({
+        articles: [...state.articles, createdArticle],
+        selectedId: createdArticle.id,
+      }),
+      onSuccess,
+      onError
     );
   }
 
-  update(article: Article): void {
+  update(
+    article: UpdateArticleItem,
+    onSuccess?: (article: Article) => void,
+    onError?: (error: unknown) => void
+  ): void {
     this.handleRequest(
       this.api.update(article),
-      (article, state) => ({
-        articles: state.articles.map(a => a.id === article.id ? article : a)
-      })
+      (updatedArticle, state) => ({
+        articles: state.articles.map(a =>
+          a.id === updatedArticle.id ? updatedArticle : a
+        ),
+      }),
+      onSuccess,
+      onError
     );
   }
 
@@ -96,72 +120,85 @@ export class Articles {
       this.api.delete(id),
       (_, state) => ({
         articles: state.articles.filter(a => a.id !== id),
-        selectedId: state.selectedId === id ? null : state.selectedId,
+        selectedId: state.selectedId === id
+          ? null
+          : state.selectedId,
       })
     );
   }
 
   selectArticle(id: number): void {
-    this.patchState({
-      selectedId: id
-    });
+    this.patchState({ selectedId: id });
 
-    if(this.selectedArticle()) { return; }
+    if (this.selectedArticle()) {
+      return;
+    }
 
     this.loadOne(id);
   }
 
   clearSelection(): void {
-    this.patchState({
-      selectedId: null
-    });
+    this.patchState({ selectedId: null });
   }
-  // function handle request
+
+  // Request handler
+
   private handleRequest<T>(
     request$: Observable<T>,
     onSuccess: (
       value: T,
       state: ArticlesState
-    ) => Partial<ArticlesState>
+    ) => Partial<ArticlesState>,
+    afterSuccess?: (value: T) => void,
+    afterError?: (error: unknown) => void
   ): void {
-
     this.startLoading();
 
     request$.subscribe({
       next: value => {
-        this.patchState(state => ({
-          ...onSuccess(value, state),
-          loading: false
-        }));
-      },
-      error: () => this.setError('Erreur serveur')
-    });
+        this.patchState({
+          ...onSuccess(value, this.state()),
+          loading: false,
+        });
 
+        afterSuccess?.(value);
+      },
+
+      error: error => {
+        this.setError('Erreur serveur');
+        afterError?.(error);
+      },
+    });
   }
-  // function to simulate the patchState() of @ngrx/signals
+
+  // State management
+
   private patchState(
     patch:
       | Partial<ArticlesState>
       | ((state: ArticlesState) => Partial<ArticlesState>)
-  ) {
+  ): void {
     this.state.update(state => ({
       ...state,
-      ...(typeof patch === 'function' ? patch(state) : patch)
+      ...(typeof patch === 'function'
+        ? patch(state)
+        : patch),
     }));
   }
+
   // Helpers
-  private startLoading() {
+
+  private startLoading(): void {
     this.patchState({
       loading: true,
-      error: null
+      error: null,
     });
   }
 
-  private setError(message: string) {
+  private setError(message: string): void {
     this.patchState({
       loading: false,
-      error: message
+      error: message,
     });
   }
-
 }

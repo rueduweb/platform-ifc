@@ -1,4 +1,13 @@
-import { Component, effect, inject, input, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+
 import { RouterLink } from '@angular/router';
 import { Article } from '../../data/models/article.model';
 import { Articles } from '../../data/services/articles';
@@ -21,12 +30,46 @@ export class ArticleDetail {
 
   readonly remove = output<Article>();
 
-  constructor() {
+  // Index du média actuellement affiché
+  readonly currentMediaIndex = signal(0);
 
-    effect(() => {
-      this.articles.selectArticle(+this.id());
-    });
+  // Média actuellement sélectionné
+  readonly currentMedia = computed(() => {
+    const medias = this.articles.selectedArticle()?.medias ?? [];
 
+    if (medias.length === 0) {
+      return null;
+    }
+
+    return medias[this.currentMediaIndex() % medias.length];
+  });
+
+  // Afficher le média précédent
+  previousMedia(): void {
+    const count = this.articles.selectedArticle()?.medias.length ?? 0;
+
+    if (count > 1) {
+      this.currentMediaIndex.update(index =>
+        (index - 1 + count) % count
+      );
+    }
   }
 
+  // Afficher le média suivant
+  nextMedia(): void {
+    const count = this.articles.selectedArticle()?.medias.length ?? 0;
+
+    if (count > 1) {
+      this.currentMediaIndex.update(index =>
+        (index + 1) % count
+      );
+    }
+  }
+
+  constructor() {
+    effect(() => {
+      this.currentMediaIndex.set(0);
+      this.articles.selectArticle(+this.id());
+    });
+  }
 }

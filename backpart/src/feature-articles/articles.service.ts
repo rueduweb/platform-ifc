@@ -1,31 +1,27 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Article } from './entities/article.entity';
+
+import { Role } from '@prisma/client';
+
 import { DatabaseService } from 'src/database/database.service';
+import { CloudinaryService } from 'src/media/cloudinary.service';
+
 import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
-import { Role } from '@prisma/client';
+import { Article } from './entities/article.entity';
+
 import type { RequestWithUser } from 'src/auth/interfaces/request-with-user.interface';
+
 @Injectable()
 export class ArticlesService {
-  constructor(private readonly databaseService: DatabaseService) {}
+  constructor(
+    private readonly databaseService: DatabaseService,
+    private readonly cloudinaryService: CloudinaryService,
+  ) {}
 
-  /* async create(
-    createArticleDto: CreateArticleDto,
-    user: RequestWithUser['user'],
-  ): Promise<Article> {
-    return this.databaseService.article.create({
-      data: {
-        title: createArticleDto.title,
-        description: createArticleDto.description,
-        content: createArticleDto.content,
-        authorId: user.id,
-      },
-      include: {
-        author: true,
-      },
-    });
-  } */
-
+  /**
+   * Créer un article.
+   * Les médias seront ajoutés séparément via MediaService.
+   */
   async create(
     createArticleDto: CreateArticleDto,
     user: RequestWithUser['user'],
@@ -33,21 +29,42 @@ export class ArticlesService {
     const authorId =
       user.role === Role.ADMIN ? createArticleDto.authorId : user.id;
 
-    return await this.databaseService.article.create({
+    return this.databaseService.article.create({
       data: {
-        ...createArticleDto,
+        title: createArticleDto.title,
+        description: createArticleDto.description,
+        content: createArticleDto.content,
         authorId,
       },
       include: {
-        author: true,
+        author: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+            role: true,
+          },
+        },
+        medias: true,
       },
     });
   }
 
-  async findAll(): Promise<Article[]> {
-    return await this.databaseService.article.findMany({
+  /**
+   * Récupérer tous les articles avec leurs médias.
+   */
+  async findAll() {
+    return this.databaseService.article.findMany({
       include: {
-        author: true,
+        author: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+            role: true,
+          },
+        },
+        medias: true,
       },
       orderBy: {
         createdAt: 'desc',
@@ -55,48 +72,95 @@ export class ArticlesService {
     });
   }
 
-  async findOne(id: number): Promise<Article | null> {
+  /**
+   * Récupérer un article par son identifiant.
+   */
+  async findOne(id: number) {
     const article = await this.databaseService.article.findUnique({
       where: { id },
       include: {
-        author: true,
+        author: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+            role: true,
+          },
+        },
+        medias: true,
       },
     });
+
     if (!article) {
       throw new NotFoundException('Article not found.');
     }
+
     return article;
   }
 
-  async update(
-    id: number,
-    updateArticleDto: UpdateArticleDto,
-  ): Promise<Article> {
+  /**
+   * Modifier les informations d'un article.
+   * La gestion des médias reste indépendante.
+   */
+  async update(id: number, updateArticleDto: UpdateArticleDto) {
     const article = await this.databaseService.article.findUnique({
       where: { id },
     });
+
     if (!article) {
       throw new NotFoundException('Article not found.');
     }
-    return await this.databaseService.article.update({
-      where: {
-        id,
+
+    return this.databaseService.article.update({
+      where: { id },
+      data: {
+        ...updateArticleDto,
       },
-      data: updateArticleDto,
       include: {
-        author: true,
+        author: {
+          select: {
+            id: true,
+            username: true,
+            email: true,
+            role: true,
+          },
+        },
+        medias: true,
       },
     });
   }
 
+  /**
+   * Supprimer un article et ses médias.
+   */
   async remove(id: number): Promise<Article> {
     const article = await this.databaseService.article.findUnique({
       where: { id },
+      include: {
+        medias: true,
+      },
     });
+
     if (!article) {
       throw new NotFoundException('Article not found.');
     }
-    return await this.databaseService.article.delete({
+
+    // Supprimer d'abord les fichiers sur Cloudinary.
+    for (const media of article.medias) {
+      if (!media.public_id) {
+        continue;
+      }
+
+      if (media.type !== 'image' && media.type !== 'video') {
+        throw new Error(`Type de média non reconnu pour le média ${media.id}.`);
+      }
+
+      await this.cloudinaryService.delete(media.public_id, media.type);
+    }
+
+    // Supprimer ensuite l'article.
+    // La relation onDelete: Cascade supprime les lignes Media.
+    return this.databaseService.article.delete({
       where: { id },
     });
   }
