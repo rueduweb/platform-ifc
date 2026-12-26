@@ -15,7 +15,7 @@
 
 } @else {
 
-  <!-- HEADER -->
+  <!-- HEADER
   <h1 class="title cust-border max-w-7xl text-4xl font-light text-center">
   Liste des articles
     @if(auth.user()){
@@ -23,7 +23,25 @@
         <i class="fa-solid fa-square-plus"></i>
       </button>
     }
+  </h1>-->
+
+
+  <!-- HEADER -->
+  <h1 class="title cust-border max-w-7xl text-2xl sm:text-3xl md:text-4xl font-light text-center relative">
+    Liste des articles
+
+    @if(auth.user()){
+      <button
+        (click)="onAdd()"
+        class="absolute bottom-1 right-2 sm:right-0 cursor-pointer text-gray-700 text-xl sm:text-2xl md:text-3xl"
+        title="Ajouter un article"
+        aria-label="Ajouter un article"
+      >
+        <i class="fa-solid fa-square-plus"></i>
+      </button>
+    }
   </h1>
+
 
 
 <div class="

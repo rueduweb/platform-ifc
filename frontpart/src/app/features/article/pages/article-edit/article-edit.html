@@ -1,160 +1,312 @@
+
 <section class="form-page w-full rounded-lg bg-white">
   <form
     [formRoot]="articleEditForm"
     (submit)="onSubmit()"
     class="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8"
-	>
+  >
     <h1 class="title cust-border mb-6 text-center text-3xl font-light sm:text-4xl">
-			Modifier un article
-		</h1>
-
-    <!-- =====================================================================
-         FORMULAIRE
-         Mobile  : 1 colonne
-         tablette / Laptop / desktop  : 2 colonnes
-         ===================================================================== -->
+      Modifier un article
+    </h1>
 
     <div
       class="grid grid-cols-1 gap-6
-            md:grid-cols-2 md:gap-x-5 md:gap-y-3
-            lg:grid-cols-2 lg:gap-x-10 lg:gap-y-6
-            xl:gap-x-16"
+             md:grid-cols-2 md:gap-x-5 md:gap-y-3
+             lg:grid-cols-2 lg:gap-x-10 lg:gap-y-6
+             xl:gap-x-16"
     >
-      <!-- COLONNE GAUCHE -->
-			<div class="cust-wrap space-y-6">
+      <fieldset [disabled]="submitting()" class="contents">
 
-        <div>
-          <label class="cust-label block mb-2 text-gray-600">
-            Titre
-          </label>
+        <!-- COLONNE GAUCHE -->
+        <div class="cust-wrap space-y-6">
 
-          <input
-            type="text"
-            [formField]="articleEditForm.title"
-            class=" cust-field w-full rounded-full border border-gray-300 px-5 py-3
-            focus:outline-none focus:ring-2 focus:ring-gray-300">
-          @if (articleEditForm.title().touched() && articleEditForm.title().invalid()) {
-            @for (error of articleEditForm.title().errors(); track error.kind) {
-              <small class="error text-red-400">
-                {{ error.message }}
-              </small>
+          <!-- TITRE -->
+          <div>
+            <label for="article-title" class="cust-label block mb-2 text-gray-600">
+              Titre
+            </label>
+
+            <input
+              id="article-title"
+              type="text"
+              [formField]="articleEditForm.title"
+              class="cust-field w-full rounded-full border border-gray-300 px-5 py-3
+              focus:outline-none focus:ring-2 focus:ring-gray-300"
+            >
+
+            @if (articleEditForm.title().touched() && articleEditForm.title().invalid()) {
+              @for (error of articleEditForm.title().errors(); track error.kind) {
+                <small class="error text-red-400">
+                  {{ error.message }}
+                </small>
+              }
             }
-          }
-        </div>
+          </div>
 
-        <div>
-          <label class="cust-label block mb-2 text-gray-600">
+          <!-- AUTEUR -->
+          <div>
+            <label for="article-author" class="cust-label block mb-2 text-gray-600">
               Auteur
-          </label>
+            </label>
 
-          <select
+            <select
+              id="article-author"
               [value]="article().authorId"
               (change)="changeAuthor($event)"
-              class="cust-field w-full rounded-full border border-gray-300 px-5 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-gray-300">
-
-              <option selected [value]="0">
-                  Choisir un auteur
+              class="cust-field w-full rounded-full border border-gray-300 px-5 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-gray-300"
+            >
+              <option [value]="0">
+                Choisir un auteur
               </option>
 
               @for (user of users(); track user.id) {
-
-                  <option [value]="user.id">
-                      {{user.id}} - {{ user.username }}
-                  </option>
-
+                <option [value]="user.id">
+                  {{ user.id }} - {{ user.username }}
+                </option>
               }
+            </select>
 
-          </select>
-          @if (articleEditForm.authorId().touched() && articleEditForm.authorId().invalid()) {
-            @for (error of articleEditForm.authorId().errors(); track error.kind) {
-              <small class="error text-red-400">
-                {{ error.message }}
-              </small>
+            @if (articleEditForm.authorId().touched() && articleEditForm.authorId().invalid()) {
+              @for (error of articleEditForm.authorId().errors(); track error.kind) {
+                <small class="error text-red-400">
+                  {{ error.message }}
+                </small>
+              }
             }
-          }
-        </div>
+          </div>
 
-        <div>
-          <label class="cust-label block mb-2 text-gray-600">
+          <!-- DESCRIPTION -->
+          <div>
+            <label for="article-description" class="cust-label block mb-2 text-gray-600">
               Description
-          </label>
+            </label>
 
-          <textarea
+            <textarea
+              id="article-description"
               rows="2"
               [formField]="articleEditForm.description"
-              class="cust-field w-full rounded-3xl border border-gray-300 p-4 resize-none focus:outline-none focus:ring-2 focus:ring-gray-300">
-          </textarea>
-          @if (articleEditForm.description().touched() && articleEditForm.description().invalid()) {
-            @for (error of articleEditForm.description().errors(); track error.kind) {
-              <small class="error text-red-400">
-                {{ error.message }}
-              </small>
+              class="cust-field w-full rounded-3xl border border-gray-300 p-4 resize-none focus:outline-none focus:ring-2 focus:ring-gray-300"
+            ></textarea>
+
+            @if (articleEditForm.description().touched() && articleEditForm.description().invalid()) {
+              @for (error of articleEditForm.description().errors(); track error.kind) {
+                <small class="error text-red-400">
+                  {{ error.message }}
+                </small>
+              }
             }
-          }
+          </div>
+
+          <!-- SUPPORTS VISUELS -->
+          <div>
+            <label for="article-medias" class="cust-label block mb-2 text-gray-600">
+              Supports visuels
+            </label>
+
+            <input
+              id="article-medias"
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+              (change)="onMediaSelected($event)"
+              class="cust-field block w-full rounded-full border
+                     border-gray-300 px-4 py-2 text-gray-400"
+            >
+
+            <!-- LISTE COMPLÈTE DES MÉDIAS -->
+            <div
+              class="mt-4 space-y-4"
+              [class.max-h-96]="existingMedias().length + selectedMediaFiles().length > 1"
+              [class.overflow-y-auto]="existingMedias().length + selectedMediaFiles().length > 1"
+              [class.pr-2]="existingMedias().length + selectedMediaFiles().length > 1"
+            >
+
+              <!-- MÉDIAS EXISTANTS -->
+              <div class="space-y-4">
+
+                <h3 class="text-sm font-medium text-gray-600">
+                  Médias actuellement associés à l'article
+                </h3>
+
+                @if (visibleExistingMedias().length > 0) {
+
+                  @for (media of visibleExistingMedias(); track media.id) {
+                    <div class="space-y-3 rounded-lg border border-gray-200 p-3">
+
+                      @if (media.type === 'image') {
+                        <img
+                          [src]="media.url"
+                          alt="Média de l'article"
+                          class="max-h-64 max-w-full rounded-lg object-contain"
+                        >
+                      }
+
+                      @if (media.type === 'video') {
+                        <video
+                          [src]="media.url"
+                          controls
+                          class="max-h-64 max-w-full rounded-lg"
+                        ></video>
+                      }
+
+                      <button
+                        type="button"
+                        (click)="removeExistingMedia(media)"
+                        [disabled]="submitting()"
+                        class="mt-3 cust-btn rounded-xl bg-red-500 px-4 py-2 text-white text-xs
+                               hover:bg-red-600 cursor-pointer"
+                      >
+                        Supprimer ce média
+                      </button>
+
+                    </div>
+                  }
+
+                } @else {
+                  <p class="text-sm text-gray-400">
+                    Aucun média existant.
+                  </p>
+                }
+
+                <!-- INFORMATIONS SUR LES SUPPRESSIONS -->
+                @if (mediasToRemove().length > 0) {
+                  <div class="mt-3 space-y-2">
+
+                    <p class="text-sm text-red-500">
+                     @if (mediasToRemove().length === 1) {
+                        1 média sera supprimé lors de l'enregistrement de l'article.
+                      } @else {
+                        {{ mediasToRemove().length }} médias seront supprimés lors de l'enregistrement de l'article.
+                      }
+                    </p>
+
+                    @for (mediaId of mediasToRemove(); track mediaId) {
+                      <button
+                        type="button"
+                        (click)="restoreExistingMedia(mediaId)"
+                        [disabled]="submitting()"
+                        class="block text-sm text-blue-500 hover:text-blue-700 underline cursor-pointer"
+                      >
+                        Annuler la suppression du média {{ mediaId }}
+                      </button>
+                    }
+
+                  </div>
+                }
+              </div>
+
+              <!-- NOUVEAUX MÉDIAS -->
+              <div class="space-y-4">
+
+                <h3 class="text-sm font-medium text-gray-600">
+                  Nouveaux médias sélectionnés
+                </h3>
+
+                @if (selectedMediaFiles().length > 0) {
+
+                  @for (selected of selectedMediaFiles(); track selected.previewUrl; let i = $index) {
+
+                    <div class="space-y-3 rounded-lg border border-gray-200 p-3">
+
+                      @if (selected.type === 'image') {
+                        <img
+                          [src]="selected.previewUrl"
+                          alt="Aperçu du nouveau média"
+                          class="max-h-64 max-w-full rounded-lg object-contain"
+                        >
+                      }
+
+                      @if (selected.type === 'video') {
+                        <video
+                          [src]="selected.previewUrl"
+                          controls
+                          class="max-h-64 max-w-full rounded-lg"
+                        ></video>
+                      }
+
+                      <p class="text-sm text-gray-500 break-all">
+                        {{ selected.file.name }}
+                      </p>
+
+                      <button
+                        type="button"
+                        (click)="removeSelectedMedia(i)"
+                        [disabled]="submitting()"
+                        class="mt-3 cust-btn rounded-xl bg-red-500 px-4 py-2 text-white text-xs
+                               hover:bg-red-600 cursor-pointer"
+                      >
+                        Retirer ce fichier
+                      </button>
+
+                    </div>
+                  }
+
+                } @else {
+                  <p class="text-sm text-gray-400">
+                    Aucun nouveau fichier sélectionné.
+                  </p>
+                }
+
+              </div>
+
+            </div>
+          </div>
+
         </div>
 
-        <div>
-          <label class="cust-label block mb-2 text-gray-600">
-              Support visuel
-          </label>
+        <!-- COLONNE DROITE -->
+        <div class="cust-wrap flex flex-col">
 
-          <input
-            type="file"
-            accept=".jpg, .jpeg, .png"
-            class=" cust-field block w-full rounded-full border
-            border-gray-300 px-4 py-2 text-gray-400">
+          <div>
+            <label for="article-content" class="cust-label block mb-2 text-gray-600">
+              Contenu
+            </label>
+
+            <textarea
+              id="article-content"
+              rows="20"
+              [formField]="articleEditForm.content"
+              class="cust-field w-full rounded-3xl border border-gray-300 p-4 resize-none focus:outline-none focus:ring-2 focus:ring-gray-300"
+            ></textarea>
+
+            @if (articleEditForm.content().touched() && articleEditForm.content().invalid()) {
+              @for (error of articleEditForm.content().errors(); track error.kind) {
+                <small class="error text-red-400">
+                  {{ error.message }}
+                </small>
+              }
+            }
+          </div>
+
+          <!-- ACTIONS SOUS LE CONTENU -->
+          <footer
+            class="cust-action mt-8 flex flex-wrap justify-end gap-3
+                   sm:mt-10 sm:gap-5"
+          >
+            <button
+              type="button"
+              (click)="onCancel()"
+              [disabled]="submitting()"
+              class="cust-btn rounded-xl bg-gray-300 px-10 py-3 text-white
+                     hover:bg-gray-400 cursor-pointer transition-all transition-300"
+            >
+              Annuler
+            </button>
+
+            <button
+              type="submit"
+              [disabled]="articleEditForm().invalid() || submitting()"
+              class="cust-btn rounded-xl bg-blue-500 px-10 py-3 text-white
+                     hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed
+                     cursor-pointer transition-all transition-300"
+            >
+              {{ submitting() ? 'Enregistrement...' : 'Modifier' }}
+            </button>
+          </footer>
+
         </div>
 
-      </div>
-
-      <!-- COLONNE DROITE -->
-			<div class="cust-wrap">
-
-          <label class="cust-label block mb-2 text-gray-600">
-          Contenu
-          </label>
-
-          <textarea
-            rows="20"
-            [formField]="articleEditForm.content"
-            class="cust-field w-full rounded-3xl border border-gray-300 p-4 resize-none focus:outline-none focus:ring-2 focus:ring-gray-300">
-          </textarea>
-          @if (articleEditForm.content().touched() && articleEditForm.content().invalid()) {
-            @for (error of articleEditForm.content().errors(); track error.kind) {
-              <small class="error text-red-400">
-                {{ error.message }}
-              </small>
-            }
-          }
-
-      </div>
-
-      <!-- ACTIONS -->
-      <footer
-        class="cust-action col-span-full mt-8 flex flex-wrap justify-end gap-3
-              sm:mt-10 sm:gap-5"
-      >
-        <button
-          type="button"
-          (click)="onCancel()"
-          class="cust-btn rounded-xl bg-gray-300 px-10 py-3 text-white
-                hover:bg-gray-400 cursor-pointer transition-all transition-300"
-        >
-          Annuler
-        </button>
-
-        <button
-          type="submit"
-          class="cust-btn rounded-xl bg-blue-500 px-10 py-3 text-white
-                hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed
-                cursor-pointer transition-all transition-300"
-        >
-          Modifier
-        </button>
-
-      </footer>
-
+      </fieldset>
     </div>
   </form>
 </section>
-

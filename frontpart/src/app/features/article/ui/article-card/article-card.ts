@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Article } from '../../data/models/article.model';
 
@@ -30,6 +30,38 @@ export class ArticleCard {
     return txt.substring(0, 160) + '...';
 
   });
+
+  readonly currentMediaIndex = signal(0);
+
+  readonly currentMedia = computed(() => {
+    const medias = this.article().medias;
+
+    if (medias.length === 0) {
+      return null;
+    }
+
+    return medias[this.currentMediaIndex() % medias.length];
+  });
+
+  previousMedia(): void {
+    const count = this.article().medias.length;
+
+    if (count > 1) {
+      this.currentMediaIndex.update(index =>
+        (index - 1 + count) % count
+      );
+    }
+  }
+
+  nextMedia(): void {
+    const count = this.article().medias.length;
+
+    if (count > 1) {
+      this.currentMediaIndex.update(index =>
+        (index + 1) % count
+      );
+    }
+  }
 
   onEdit(event: Event): void {
     event.preventDefault();

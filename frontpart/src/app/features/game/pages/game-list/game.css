@@ -5,13 +5,12 @@
   min-height: 0;
 }
 
-
 /* ==========================================================================
    INPUT SEARCH
    ========================================================================== */
 
 .input-search {
-  margin: 1rem 0;
+  margin: 0;
   padding: 6px 12px;
 
   display: flex;
@@ -22,20 +21,19 @@
   outline: none;
 }
 
-
 .header {
   position: relative;
   width: 100%;
 }
 
 .info-bubble {
-  position: absolute;
-  top: 1rem;
-  right: 3px;
+  position: static;
 
   display: flex;
   justify-content: center;
   align-items: center;
+
+  flex-shrink: 0;
 
   width: 40px;
   height: 40px;
@@ -52,19 +50,9 @@
   color: #fff;
 }
 
-
 /* ==========================================================================
    CONTENEUR DE LA LISTE
    ========================================================================== */
-
-/*
- * C'est CE conteneur qui doit scroller.
- *
- * Important :
- * On ne met pas overflow-y: auto directement sur <tbody>.
- * Un <tbody> n'est pas un bon conteneur de scroll, particulièrement
- * lorsque sa structure est transformée en liste sur mobile.
- */
 
 .game-list-scroll {
   width: 100%;
@@ -74,46 +62,28 @@
   overflow-y: auto;
   overflow-x: hidden;
 
-  /*
-   * La hauteur maximale permet de garder :
-   * - le titre
-   * - la recherche
-   * - les éventuels messages
-   * - la pagination
-   * hors de la zone scrollable.
-   *
-   * La hauteur exacte est recalculée selon la hauteur du viewport.
-   */
   max-height: calc(100vh - 320px);
 
-  /*
-   * Barre de défilement plus discrète.
-   */
   scrollbar-width: thin;
   scrollbar-color: #94a3b8 transparent;
 }
-
 
 .game-list-scroll::-webkit-scrollbar {
   width: 8px;
 }
 
-
 .game-list-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
-
 
 .game-list-scroll::-webkit-scrollbar-thumb {
   background-color: #94a3b8;
   border-radius: 999px;
 }
 
-
 .game-list-scroll::-webkit-scrollbar-thumb:hover {
   background-color: #64748b;
 }
-
 
 /* ==========================================================================
    TABLE
@@ -121,12 +91,9 @@
 
 .game-table {
   width: 100%;
-
   border-collapse: collapse;
-
   border-radius: 0.3rem 0.3rem 0 0;
 }
-
 
 .game-table th,
 .game-table td {
@@ -134,12 +101,10 @@
   text-align: center;
 }
 
-
 .game-table td:first-child {
   font-size: 16px;
   color: #6489b7;
 }
-
 
 .game-table thead tr {
   height: 44px;
@@ -152,7 +117,6 @@
     #ff00ff 99%
   );
 }
-
 
 /* ==========================================================================
    TRI DES COLONNES
@@ -176,19 +140,15 @@
   cursor: pointer;
 }
 
-
 .table-sort-button:hover {
   color: #164e78;
 }
 
-
 .table-sort-button:focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: 3px;
-
   border-radius: 2px;
 }
-
 
 /* ==========================================================================
    FLÈCHE DE TRI
@@ -196,7 +156,6 @@
 
 .sort-icon {
   display: inline-block;
-
   color: #cbd5e1;
 
   font-size: 0.65rem;
@@ -207,16 +166,13 @@
     transform 150ms ease;
 }
 
-
 .sort-icon--active {
   color: #164e78;
 }
 
-
 .sort-icon--desc {
   transform: rotate(180deg);
 }
-
 
 /* ==========================================================================
    SCORE
@@ -237,17 +193,14 @@
   border-radius: 50%;
 
   background: #151515;
-
   color: #ffffff;
 
-  box-shadow:
-    inset 0 0 0 2px #e5c400;
+  box-shadow: inset 0 0 0 2px #e5c400;
 
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1;
 }
-
 
 /* ==========================================================================
    ACTIONS
@@ -268,7 +221,6 @@
   border-radius: 4px;
 
   background: transparent;
-
   color: #94a3b8;
 
   cursor: pointer;
@@ -278,18 +230,15 @@
     color 150ms ease;
 }
 
-
 .action-button:hover {
   background: #f1f5f9;
   color: #475569;
 }
 
-
 .action-button:focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
-
 
 .action-button svg {
   width: 20px;
@@ -304,7 +253,6 @@
   stroke-linejoin: round;
 }
 
-
 /* ==========================================================================
    PAGINATION
    ========================================================================== */
@@ -313,7 +261,6 @@
   padding: 8px 12px;
 
   background-color: #fff;
-
   border-radius: 0 0 0.3rem 0.3rem;
 
   display: flex;
@@ -323,31 +270,25 @@
   flex-shrink: 0;
 }
 
-
 .pagination-button {
   color: #475569;
   cursor: pointer;
 }
 
-
 .pagination-button:hover:not(:disabled) {
   color: #164e78;
 }
 
-
 .pagination-button:focus-visible {
   outline: 2px solid #2563eb;
   outline-offset: 3px;
-
   border-radius: 2px;
 }
-
 
 .pagination-button:disabled {
   color: #cbd5e1;
   cursor: default;
 }
-
 
 /* ==========================================================================
    MOBILE + TABLET
@@ -356,31 +297,18 @@
 
 @media (max-width: 1023px) {
 
-  /*
-   * Le header horizontal n'est plus nécessaire.
-   */
   .game-table thead {
     display: none;
   }
 
-
-  /*
-   * Le tbody devient une liste verticale.
-   */
   .game-table tbody {
     display: flex;
     flex-direction: column;
-
     gap: 1rem;
   }
 
-
-  /*
-   * Chaque match devient une carte.
-   */
   .game-table tbody tr {
     display: block;
-
     overflow: hidden;
 
     border: 1px solid #d1d5db;
@@ -389,12 +317,6 @@
     background: #ffffff;
   }
 
-
-  /*
-   * Chaque cellule devient :
-   *
-   * LABEL | VALEUR
-   */
   .game-table tbody td {
     display: grid;
 
@@ -410,93 +332,52 @@
     border-bottom: 1px solid #d1d5db;
 
     text-align: left;
-
     overflow-wrap: break-word;
   }
 
-
-  /*
-   * Pas de bordure sur la dernière ligne.
-   */
   .game-table tbody td:last-child {
     border-bottom: 0;
   }
 
-
-  /*
-   * Label généré à partir de data-label.
-   */
   .game-table tbody td::before {
     content: attr(data-label);
 
     min-width: 0;
-
     color: #334155;
-
     font-weight: 400;
   }
 
-
-  /*
-   * N°.
-   */
   .game-table tbody td[data-label="N°"] {
     color: #6489b7;
   }
 
-
-  /*
-   * Date.
-   */
   .game-table tbody td[data-label="Date"] {
     font-weight: 600;
     color: #334155;
   }
 
-
-  /*
-   * Heure.
-   */
   .game-table tbody td[data-label="Heure"] {
     font-weight: 700;
     color: #334155;
   }
 
-
-  /*
-   * Équipes.
-   */
   .game-table tbody td[data-label="Locaux"],
   .game-table tbody td[data-label="Visiteurs"] {
     font-weight: 600;
   }
 
-
-  /*
-   * Score.
-   */
   .game-table tbody td[data-label="Score"] {
     align-items: center;
   }
 
-
-  /*
-   * Actions.
-   */
   .game-table tbody td[data-label="Actions"] {
     align-items: center;
   }
 
-
-  /*
-   * Empêche un contenu long de casser la fiche.
-   */
   .game-table tbody td > * {
     min-width: 0;
   }
-
 }
-
 
 /* ==========================================================================
    MOBILE
@@ -505,20 +386,13 @@
 
 @media (max-width: 639px) {
 
-  /*
-   * Zone de liste plus grande sur petit écran.
-   *
-   * Le scroll reste interne.
-   */
   .game-list-scroll {
     max-height: calc(100vh - 300px);
   }
 
-
   .game-table tbody {
     gap: 0.75rem;
   }
-
 
   .game-table tbody td {
     grid-template-columns:
@@ -526,33 +400,29 @@
       minmax(0, 1fr);
 
     padding: 0.65rem 0.7rem;
-
     font-size: 0.875rem;
   }
-
 
   .score {
     width: 36px;
     height: 36px;
 
     border-width: 3px;
-
     font-size: 0.875rem;
   }
-
 
   .action-button {
     width: 34px;
     height: 34px;
   }
-
 }
 
 @media (max-width: 912px) {
-    h1.title {
-      font-size: 1.5rem;
-    }
+  h1.title {
+    font-size: 1.5rem;
+  }
 }
+
 /* ==========================================================================
    TABLET
    640px -> 1023px
@@ -564,11 +434,9 @@
     max-height: calc(100vh - 320px);
   }
 
-
   .game-table tbody {
     gap: 1rem;
   }
-
 
   .game-table tbody td {
     grid-template-columns:
@@ -577,9 +445,7 @@
 
     padding: 0.8rem 1rem;
   }
-
 }
-
 
 /* ==========================================================================
    LAPTOP + LARGE SCREEN
@@ -588,29 +454,19 @@
 
 @media (min-width: 1024px) {
 
-  /*
-   * Sur grand écran, la liste possède également son propre scroll.
-   */
   .game-list-scroll {
     max-height: calc(100vh - 330px);
   }
 
-
   .game-table tbody tr {
     border-bottom: 1px solid #d1d5db;
   }
-
 }
-
 
 /* ==========================================================================
    ÉCRANS BAS
    ========================================================================== */
 
-/*
- * Sur les écrans ayant peu de hauteur, on réduit davantage la zone
- * afin que la pagination reste toujours visible.
- */
 @media (max-height: 700px) {
 
   .game-list-scroll {
@@ -633,5 +489,83 @@
   .game-list-scroll {
     max-height: calc(100vh - 240px);
   }
+}
+
+/* ==========================================================================
+   AJUSTEMENT MOBILE - HEADER ET RECHERCHE
+   <= 639px
+   ========================================================================== */
+
+@media (max-width: 639px) {
+
+  /* Titre */
+  h1.title {
+    font-size: 1.15rem;
+    line-height: 1.25;
+    padding-inline: 2rem;
+  }
+
+  /* Barre de recherche */
+  .header {
+    gap: 0.5rem;
+  }
+
+  .search-container {
+    width: calc(100% - 48px);
+    max-width: none;
+  }
+
+  .input-search {
+    margin: 0.75rem 0 0;
+    padding: 8px 12px;
+    font-size: 0.875rem;
+  }
+
+  /* Compteur */
+  .info-bubble {
+    width: 34px;
+    height: 34px;
+    font-size: 12.75px;
+  }
+
+  /* Libellé mobile */
+  .mobile-table-hint {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .description {
+    padding: 8px 12px 8px 40px;
+  }
 
 }
+/* =========================================================
+   BOUTON CLASSEMENT - PETITS ÉCRANS
+   ========================================================= */
+
+.ranking-mobile-button {
+  display: none;
+}
+
+@media (max-width: 559px) {
+
+  /* Afficher le bouton dans la toolbar */
+  .ranking-mobile-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Masquer le bouton situé en bas de page */
+  .info-ranking {
+    display: none;
+  }
+
+}
+
+

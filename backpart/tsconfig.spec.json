@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["jest", "node", "express", "multer"],
+    "noEmit": true
+  },
+  "include": ["src/media/cloudinary-cleanup.worker.spec.ts"]
+}
+

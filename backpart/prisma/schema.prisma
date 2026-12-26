@@ -25,11 +25,28 @@ model User {
   @@map("users")
 }
 
+model Media {
+  id        String  @id @default(cuid())
+  public_id String? @unique
+  type      String
+  size      Int
+  url       String
+
+  articleId Int
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@map("medias")
+}
+
 model Article {
   id          Int    @id @default(autoincrement())
   title       String @db.VarChar(255)
   description String
   content     String
+
+  medias   Media[]
 
   authorId Int
   author   User @relation(fields: [authorId], references: [id], onDelete: Restrict)
@@ -134,3 +151,4 @@ enum Role {
   ADMIN
   USER
 }
+
