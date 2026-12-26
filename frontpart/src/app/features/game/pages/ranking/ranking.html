@@ -1,9 +1,13 @@
-<section class="w-full">
+<section class="ranking-page">
+  <div class="ranking-scroll">
 
-  <app-championship-ranking
-    [ranking]="rankingStore.ranking()"
-    (editTeam)="onEditTeam($event)"
-  />
+    <app-championship-ranking
+      [ranking]="rankingStore.ranking()"
+      (editTeam)="onEditTeam($event)"
+    />
+
+  </div>
+
 
   @if (editingTeam(); as team) {
     <div

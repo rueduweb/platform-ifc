@@ -1,0 +1,25 @@
+/* =========================================================
+   SCROLL VERTICAL - PETITS ÉCRANS
+   ========================================================= */
+
+.ranking-page {
+  width: 100%;
+}
+
+@media (max-width: 559px) {
+
+  .ranking-page {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ranking-scroll {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+}

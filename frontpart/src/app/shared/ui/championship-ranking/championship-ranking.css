@@ -1,3 +1,4 @@
+
 :host {
   display: block;
   width: 100%;
@@ -247,6 +248,7 @@
   background-color: darkgoldenrod;
   border-radius: 50%;
 }
+
 .rank-star {
   width: 16px;
   height: 16px;
@@ -346,7 +348,7 @@
 
 @media (max-width: 1024px) {
   .ranking-card {
-    width: 85%;
+    width: 75%;
   }
 
   .ranking-table th {
@@ -371,27 +373,46 @@
     padding: 15px 14px 10px;
   }
 
+  .ranking-title {
+    width: 280px;
+    max-width: 90%;
+  }
+
+  .ranking-title h2 {
+    padding-left: 62px;
+    font-size: 17px;
+  }
+
+  .ranking-website {
+    max-width: calc(100vw - 28px);
+
+    overflow: hidden;
+
+    font-size: 8px;
+    text-overflow: ellipsis;
+  }
+
   .ranking-table {
     width: 100%;
     min-width: 0;
   }
 
   .ranking-table th {
-    padding: 0 2px;
     font-size: 9px;
   }
 
-  .ranking-table td {
-    padding: 0 2px;
-  }
-
   .team-name {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .stat-cell,
-  .goal-average {
-    font-size: 11px;
+  .goal-average,
+  .rank-number {
+    font-size: 13px;
+  }
+
+  .ranking-row {
+    height: 46px;
   }
 
   .ranking-footer {
@@ -400,137 +421,52 @@
 }
 
 /* =========================================================
-   PETITE LARGEUR - MOINS DE 560px
-   BP / BC MASQUÉS
-   ========================================================= */
-
-@media (max-width: 559px) {
-
-  .ranking-table {
-    width: 100%;
-    min-width: 0;
-    table-layout: fixed;
-  }
-
-  /* Masquer BP et BC */
-
-  .ranking-table .col-goals {
-    display: none;
-  }
-
-  /* Classement */
-
-  .ranking-table .col-rank {
-    width: 8%;
-  }
-
-  /* Équipe */
-
-  .ranking-table .col-team {
-    width: auto;
-  }
-
-  /* Statistiques restantes */
-
-  .ranking-table .col-stat {
-    width: 6%;
-  }
-
-  /* Total */
-
-  .ranking-table .col-total {
-    width: 11%;
-  }
-
-  /* Pénalité */
-
-  .ranking-table .col-penalty {
-    width: 12%;
-  }
-
-  /* Forfait */
-
-  .ranking-table .col-forfeit {
-    width: 11%;
-  }
-
-  /* Actions */
-
-  .ranking-table .col-actions {
-    width: 9%;
-  }
-
-  .ranking-table th {
-    padding: 0 1px;
-    font-size: 8px;
-  }
-
-  .ranking-table td {
-    padding: 0 1px;
-  }
-
-  .team-cell {
-    padding-right: 3px !important;
-    padding-left: 3px !important;
-  }
-
-  .team-name {
-    font-size: 10px;
-  }
-
-  .stat-cell,
-  .goal-average {
-    font-size: 10px;
-  }
-
-  .total-badge {
-    width: 95%;
-    height: 30px;
-    font-size: 11px;
-  }
-}
-
-/* =========================================================
    TRÈS PETITE LARGEUR
    ========================================================= */
 
-@media (max-width: 380px) {
+@media (max-width: 480px) {
+  .ranking-header {
+    padding: 12px 10px 8px;
+  }
 
-  .ranking-table th {
+  .ranking-title {
+    width: 250px;
+    height: 25px;
+  }
+
+  .ranking-title h2 {
+    padding-left: 55px;
+
+    font-size: 15px;
+    line-height: 25px;
+  }
+
+  .ranking-title__accent {
+    border-top-width: 25px;
+  }
+
+  .ranking-title__triangle {
+    border-bottom-width: 25px;
+  }
+
+  .ranking-website {
+    max-width: calc(100vw - 20px);
+
+    height: 17px;
+
+    margin-top: 5px;
+
+    padding-inline: 7px;
+
+    font-size: 5.5px;
+  }
+
+  .ranking-footer {
+    min-height: 32px;
+
+    padding: 0 10px;
+
     font-size: 7px;
-  }
-
-  .team-name {
-    font-size: 9px;
-  }
-
-  .stat-cell,
-  .goal-average {
-    font-size: 9px;
-  }
-
-  .ranking-table .col-rank {
-    width: 7%;
-  }
-
-  .ranking-table .col-stat {
-    width: 5.5%;
-  }
-
-  .ranking-table .col-total {
-    width: 11%;
-  }
-
-  .ranking-table .col-penalty {
-    width: 12%;
-  }
-
-  .ranking-table .col-forfeit {
-    width: 11%;
-  }
-
-  .ranking-table .col-actions {
-    width: 9%;
   }
 }
 
@@ -609,202 +545,106 @@
 }
 
 /* =========================================================
-   RESPONSIVE
-   ========================================================= */
-
-@media (max-width: 1024px) {
-  .ranking-card {
-    width: 75%;
-  }
-}
-
-@media (max-width: 768px) {
-  .ranking-card {
-    width: 100%;
-  }
-
-  .ranking-header {
-    padding: 15px 14px 10px;
-  }
-
-  .ranking-title {
-    width: 280px;
-    max-width: 90%;
-  }
-
-  .ranking-title h2 {
-    padding-left: 62px;
-    font-size: 17px;
-  }
-
-  .ranking-website {
-    max-width: calc(100vw - 28px);
-
-    overflow: hidden;
-
-    font-size: 8px;
-    text-overflow: ellipsis;
-  }
-
-  .ranking-table {
-    min-width: 750px;
-  }
-
-  .ranking-table th {
-    font-size: 9px;
-  }
-
-  .team-name {
-    font-size: 13px;
-  }
-
-  .stat-cell,
-  .goal-average,
-  .rank-number {
-    font-size: 13px;
-  }
-
-  .ranking-row {
-    height: 46px;
-  }
-
-  .ranking-footer {
-    padding: 0 14px;
-  }
-}
-
-/* =========================================================
-   PETITE LARGEUR
-   BP / BC MASQUÉS SOUS 560px
+   ADAPTATION MOBILE - 560px ET MOINS
+   Colonnes conservées : RANG / ÉQUIPE / V / N / D / TOTAL
    ========================================================= */
 
 @media (max-width: 559px) {
+
+  /* Tableau adapté à la largeur disponible */
   .ranking-table {
-    min-width: 750px;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
   }
 
-  .ranking-table .col-goals {
+  /* Colonnes masquées */
+  .ranking-table .col-matches,
+  .ranking-table .goal-average,
+  .ranking-table .col-goals,
+  .ranking-table .col-penalty,
+  .ranking-table .col-forfeit,
+  .ranking-table .col-actions {
     display: none;
   }
 
   /* Classement */
-
-  .ranking-table .col-rank {
-    width: 48px;
-    min-width: 48px;
+  .ranking-table .col-rank,
+  .ranking-table .rank-cell {
+    width: 42px;
   }
 
   /* Équipe */
-
-  .ranking-table .col-team {
-    min-width: 150px;
+  .ranking-table .col-team,
+  .ranking-table .team-cell {
+    width: auto;
   }
 
-  /* Statistiques restantes */
-
+  /* V / N / D */
   .ranking-table .col-stat {
-    width: 32px;
-    min-width: 32px;
+    width: 36px;
   }
 
   /* Total */
-
-  .ranking-table .col-total {
-    width: 66px;
-    min-width: 66px;
+  .ranking-table .col-total,
+  .ranking-table .total-cell {
+    width: 64px;
   }
 
-  /* Pénalité */
-
-  .ranking-table .col-penalty {
-    width: 90px;
-    min-width: 90px;
-  }
-
-  /* Forfait */
-
-  .ranking-table .col-forfeit {
-    width: 85px;
-    min-width: 85px;
-  }
-
+  /* En-têtes */
   .ranking-table th {
-    padding: 0 3px;
-    font-size: 9px;
+    padding: 0 2px;
+    font-size: 8px;
   }
 
+  /* Cellules */
   .ranking-table td {
-    padding: 0 3px;
+    padding: 0 2px;
   }
 
   .team-cell {
-    padding-right: 4px !important;
+    padding-right: 3px !important;
     padding-left: 4px !important;
   }
 
   .team-name {
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .stat-cell,
-  .goal-average,
   .rank-number {
-    font-size: 12px;
+    font-size: 10px;
   }
 
+  /* Badge des points */
   .total-badge {
-    width: 48px;
-    height: 36px;
-    font-size: 12px;
+    width: 90%;
+    max-width: 51px;
+    height: 30px;
+    font-size: 11px;
+  }
+
+  /* Hauteur des lignes conservée */
+  .ranking-row {
+    height: 46px;
+  }
+
+  .ranking-table-wrapper {
+    max-height: 80vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Garder les titres des colonnes visibles */
+  .ranking-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .ranking-table thead tr {
+    background: #2b8064;
   }
 }
 
-/* =========================================================
-   TRÈS PETITE LARGEUR
-   ========================================================= */
-
-@media (max-width: 480px) {
-  .ranking-header {
-    padding: 12px 10px 8px;
-  }
-
-  .ranking-title {
-    width: 250px;
-    height: 25px;
-  }
-
-  .ranking-title h2 {
-    padding-left: 55px;
-
-    font-size: 15px;
-    line-height: 25px;
-  }
-
-  .ranking-title__accent {
-    border-top-width: 25px;
-  }
-
-  .ranking-title__triangle {
-    border-bottom-width: 25px;
-  }
-
-  .ranking-website {
-    max-width: calc(100vw - 20px);
-
-    height: 17px;
-
-    margin-top: 5px;
-
-    padding-inline: 7px;
-
-    font-size: 5.5px;
-  }
-
-  .ranking-footer {
-    min-height: 32px;
-
-    padding: 0 10px;
-
-    font-size: 7px;
-  }
-}
