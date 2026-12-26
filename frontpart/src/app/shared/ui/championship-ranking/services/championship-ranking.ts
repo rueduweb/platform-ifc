@@ -1,4 +1,3 @@
-
 import { Service } from '@angular/core';
 
 import { RankedTeam } from '../models/ranked-team.model';
@@ -49,12 +48,15 @@ export class ChampionshipRanking {
     return team.nbGoal - team.nbConce;
   }
 
+  /**
+   * Calcule le nombre de matchs réellement joués.
+   * Les forfaits sont exclus du calcul.
+   */
   private calculateMatches(team: Team): number {
     return (
       team.nbW +
       team.nbD +
-      team.nbL +
-      team.nbForfeit
+      team.nbL
     );
   }
 
@@ -73,12 +75,18 @@ export class ChampionshipRanking {
       return teamB.avg - teamA.avg;
     }
 
-    // 3. Nombre de buts pour décroissant
+    // 3. Nombre de buts encaissés croissant
+    // Moins de buts encaissés = meilleure position
+    if (teamA.nbConce !== teamB.nbConce) {
+      return teamA.nbConce - teamB.nbConce;
+    }
+
+    // 4. Nombre de buts marqués décroissant
     if (teamA.nbGoal !== teamB.nbGoal) {
       return teamB.nbGoal - teamA.nbGoal;
     }
 
-    // 4. Critère stable
+    // 5. Critère stable
     return teamA.id - teamB.id;
   }
 }
