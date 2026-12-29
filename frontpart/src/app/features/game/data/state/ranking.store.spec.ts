@@ -36,6 +36,8 @@ describe('RankingStore', () => {
       nbL: 0,
       nbGoal: 8,
       nbConce: 2,
+      nbForfeit: 0,
+      penalty: 0,
     },
     {
       id: 2,
@@ -45,6 +47,8 @@ describe('RankingStore', () => {
       nbL: 1,
       nbGoal: 6,
       nbConce: 4,
+      nbForfeit: 0,
+      penalty: 0,
     },
   ];
 

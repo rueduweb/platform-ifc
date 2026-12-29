@@ -38,9 +38,9 @@ export class UserCardComponent {
     return this.userAsExtended.updatedAt ?? null;
   }
 
-  protected get articleCount(): number {
+  /* protected get articleCount(): number {
     return this.user().articles?.length ?? 0;
-  }
+  } */
 
   private get userAsExtended(): UserModel & {
     createdDate?: string;
@@ -60,7 +60,7 @@ export class UserCardComponent {
     this.remove.emit(this.user());
   }
 
-  protected onToggleVisibility(): void {
+  /* protected onToggleVisibility(): void {
     this.toggleVisibility.emit(this.user());
-  }
+  } */
 }

@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { RegulApi } from './regul-api';
+import { RegulsApi } from './regul-api';
 
 describe('RegulApi', () => {
-  let service: RegulApi;
+  let service: RegulsApi;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(RegulApi);
+    service = TestBed.inject(RegulsApi);
   });
 
   it('should be created', () => {
